@@ -1,3 +1,9 @@
+### Update 2026-11-29 15:18
+- Decisions: Verify the published 1.2.7 wheel and source distribution against the release build.
+- Implementation: Pushed main and tag v1.2.7 and matched each downloaded PyPI artifact to its local SHA-256 and registry metadata.
+- Open: Update API consumers separately.
+- Risks/Assumptions: The installed wheel passed 140 tests and 43 subtests with seven skipped tests.
+
 ### Update 2026-11-29 15:16
 - Decisions: Release the archive return workflow and history-aware folder deletion as stable patch 1.2.7.
 - Implementation: Align package, runtime and Jena build version and document the release.
