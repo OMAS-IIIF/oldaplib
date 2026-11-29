@@ -431,7 +431,7 @@ def _dating_insert_triples_for_item(item: Any, seen: set[Iri | Xsd_QName]) -> li
     parts = []
     verbatim = getattr(item, '_verbatimDate', None)
     if verbatim:
-        parts.append(f'oldap:verbatimDate """{verbatim}"""')
+        parts.append(f'oldap:verbatimDate """{Xsd_string.escaping(verbatim)}"""')
     parts.append(f'oldap:normalizedStart "{item._normalizedStart.isoformat()}"^^xsd:date')
     parts.append(f'oldap:normalizedEnd "{item._normalizedEnd.isoformat()}"^^xsd:date')
     parts.append(f'oldap:datePrecision {item._datePrecision.value}')

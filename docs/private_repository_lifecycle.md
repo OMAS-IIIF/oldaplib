@@ -45,6 +45,46 @@ retry conflicts rather than re-transforming or recreating a reference. Existing
 mobile commit receipts remain untouched and replay their original result even
 after the reference has moved; they are separate from catalogue transfer audits.
 
+## Returning a catalogue medium to staging
+
+`ArchiveReturn.preview({"mediaIri": iri})` requires effective DELETE on the
+catalogue medium. It lists removable folder references, archival placements,
+eligible destinations and visible blocking usages. Other graphs and unreadable
+users of the medium produce a single hidden-blocker indicator. A configured
+media-to-root relationship also represents use by an archive entry. An external
+medium, missing local asset identity, or a protected business annotation also blocks return. The preview is read-only.
+
+A destination needs UPDATE on its folder and area and cannot be in Trash or
+Mobile. Prefer a retained folder. When no eligible retained placement exists,
+the command checks the local asset's project, media family and complete
+organisation storage subpath for writable destinations. Removing each folder
+reference needs UPDATE on its folder. Removing a catalogue placement also needs
+archive structure permission and UPDATE on the archive unit.
+
+`ArchiveReturn.apply({"mediaIri": iri, "targetFolderIri": folder,
+"revision": revision}, operation_id=uuid)` rebuilds the review inside the
+writer transaction. It detaches only authorized memberships, replaces the
+catalogue class with `shared:StagingMediaObject`, sets its area, folder and
+`shared:StagingStatusNew`, and installs the destination area's configured
+default role and data permission. Each target advertises its exact
+`defaultRolePermission`. Public roles, foreign roles and grants below UPDATE
+are ineligible. All archive reader grants and the publication
+status are removed. The IRI, shared binary properties and original file survive
+the transition. The same actor may replay the exact UUID/request pair after
+an uncertain response. Generic catalogue DELETE is rejected in policy-enabled
+projects. Final deletion follows the existing staging workflow.
+
+`ArchiveReturn.draft({"mediaIri": iri})` requires VIEW on the staged medium.
+Its `properties` object contains the saved catalogue fields, excluding inherited
+media identity, system fields and publication state. Only the private operations
+graph holds the snapshot. During the next authorized staging-to-catalogue
+transform, a property value of `{"useReturnedValue": true}` restores that
+field from the snapshot of this exact medium. This retains structured Dating
+including calendar, precision, verbatim text, original node identities and
+chronological relationships. A change to a surviving shared Dating node refuses
+a stale restore. Ordinary submitted edits use normal target-class validation.
+Successful recataloguing or final staging deletion clears the snapshot.
+
 ## Mixed direct folder inventory
 
 ```python

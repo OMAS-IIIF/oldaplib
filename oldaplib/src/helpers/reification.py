@@ -18,11 +18,31 @@ def guard_instance_write(instance, operation, args, kwargs):
         from oldaplib.src.assertion_annotation import prepare_write
         prepare_write(instance, operation)
         return
-    con = instance._con
-    context = Context(name=con.context_name)
     classes = [instance.name]
     if operation == 'transform_class':
         classes.append(kwargs.get('target_class', args[0] if args else None))
+    reason = _unsupported_annotation_reason(instance, classes, instance._con.transaction_query)
+    if reason:
+        raise OldapErrorValue(reason)
+    if operation == 'transform_class' and kwargs.get('link_from_iri') is not None:
+        # The optional incoming link is written directly by transform_class,
+        # so its source needs the same checks as an ordinary instance update.
+        source = instance.factory.read(Iri(kwargs['link_from_iri']))
+        guard_instance_write(source, 'transform_link', (), {})
+
+
+
+def transform_annotation_reason(instance, target_class):
+    """Inspect the same annotation restrictions before presenting a reviewed transformation."""
+    from oldaplib.src.resource_transaction import resource_query
+    return _unsupported_annotation_reason(instance, [instance.name, target_class],
+                                          lambda query: resource_query(instance._con, query))
+
+
+def _unsupported_annotation_reason(instance, classes, read):
+    """Inspect configured shapes and asserted business reifiers through the supplied read boundary."""
+    con = instance._con
+    context = Context(name=con.context_name)
     pending = {Iri(str(name) + 'Shape') for name in classes if name is not None}
     seen = set()
     while pending:
@@ -37,11 +57,11 @@ def guard_instance_write(instance, operation, args, kwargs):
                 {{ ?shape sh:property ?use . ?use ?constraint ?value .
                    VALUES ?constraint {{ sh:reifierShape sh:reificationRequired }} }}
             }} }}'''
-        rows = QueryProcessor(context, con.transaction_query(query))
+        rows = QueryProcessor(context, read(query))
         pending = set()
         for row in rows:
             if row.get('constraint') is not None:
-                raise OldapErrorValue('This operation does not support annotated instances.')
+                return 'This operation does not support annotated instances.'
             if row.get('parent') is not None:
                 pending.add(Iri(row['parent']))
     subject = instance.iri.toRdf
@@ -52,13 +72,9 @@ def guard_instance_write(instance, operation, args, kwargs):
         ?reifier rdf:reifies {quoted} .
         FILTER(?predicate NOT IN (oldap:attachedToRole, oldap:hasRole, oldap:inProject))
     }} }}'''
-    if con.transaction_query(query)['boolean']:
-        raise OldapErrorValue('Existing business reifiers are not supported by this operation.')
-    if operation == 'transform_class' and kwargs.get('link_from_iri') is not None:
-        # The optional incoming link is written directly by transform_class,
-        # so its source needs the same checks as an ordinary instance update.
-        source = instance.factory.read(Iri(kwargs['link_from_iri']))
-        guard_instance_write(source, 'transform_link', (), {})
+    if read(query)['boolean']:
+        return 'Existing business reifiers are not supported by this operation.'
+    return None
 
 
 def validate_property_reifiers(prop, con, project, available=None, inherited_refs=()):

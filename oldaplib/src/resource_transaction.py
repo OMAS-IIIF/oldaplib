@@ -229,6 +229,11 @@ def resource_operation(method: Callable) -> Callable:
             if policy is not None and policy.enabled:
                 if transfer is not None:
                     transfer.finish(result, policy)
+                if method.__name__ == "delete":
+                    from oldaplib.src.archive_domain import is_a
+                    if is_a(instance, "shared:StagingMediaObject"):
+                        from oldaplib.src.archive_return_draft import clear_return_draft
+                        clear_return_draft(instance, policy)
                 audit_resource_operation(instance, previous, method.__name__, policy)
                 if link_before is not None:
                     link_after = instance.factory.read(link_before.iri)

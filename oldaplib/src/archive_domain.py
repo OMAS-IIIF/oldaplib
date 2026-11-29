@@ -139,12 +139,17 @@ def _check_parent(policy, instance, parent_prop, expected):
 
 
 def _empty(policy, instance):
-    """Check incoming references and outgoing content without visibility filters."""
+    """Block live references and attached content, preserving property-history snapshots."""
     iri = Iri(Xsd_anyURI(canonical_iri(policy.context, instance.iri))).toRdf
-    query = policy.context.sparql_context + f"""ASK {{ GRAPH ?g {{
-        {{ ?subject ?predicate {iri} }} UNION
-        {{ {iri} (shared:hasMediaObject|shared:referencedMediaObject) ?content }}
-    }} }}"""
+    history_graph = f"{instance.project.projectShortName}:history"
+    query = policy.context.sparql_context + f"""ASK {{
+        {{ GRAPH ?g {{ ?subject ?predicate {iri} }}
+           FILTER (?g != {history_graph}
+               || ?predicate NOT IN (oldap:historyResource, oldap:historyValue)
+               || NOT EXISTS {{ GRAPH {history_graph} {{ ?subject a oldap:PropertyHistory }} }})
+        }} UNION
+        {{ GRAPH ?g {{ {iri} (shared:hasMediaObject|shared:referencedMediaObject) ?content }} }}
+    }}"""
     if resource_query(policy.connection, query)["boolean"]:
         raise OldapErrorInUse("The resource is not empty or is still referenced.")
 
@@ -234,6 +239,13 @@ def guard_resource_operation(instance, operation, args, kwargs, policy):
     fields = (
         {str(key) for key in instance.changeset} if operation == "update" else set()
     )
+    # Only the reviewed return command may cross the publication/class boundary.
+    if operation == "transform_class" and policy.is_catalogued(instance):
+        from oldaplib.src.archive_return import is_reviewed_return
+        if is_reviewed_return(instance, args, kwargs):
+            return previous
+    if operation == "delete" and policy.is_catalogued(instance):
+        raise ArchiveConflict("Return catalogue media to a workspace before deleting them.")
     if policy.publication:
         from oldaplib.src.archive_publication import guard_publication
         guard_publication(instance, operation, args, kwargs, policy, previous)

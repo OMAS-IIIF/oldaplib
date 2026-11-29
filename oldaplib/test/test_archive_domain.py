@@ -9,7 +9,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from oldaplib.src.archive_domain import guard_resource_operation
+from rdflib import Dataset, RDF, URIRef
+
+from oldaplib.src.archive_domain import _empty, guard_resource_operation
 from oldaplib.src.archive_policy import (
     ArchiveConflict,
     ArchivePolicy,
@@ -337,6 +339,38 @@ class ArchiveDomainTest(unittest.TestCase):
                 for query in self.con.queries
             )
         )
+
+    def test_empty_folder_history_and_live_references(self):
+        """Historical folder identity and old placements survive empty-folder deletion."""
+        dataset = Dataset()
+        self.con.query = lambda query: {"boolean": dataset.query(query).askAnswer}
+        term = lambda name: URIRef(str(self.policy.context.qname2iri(Xsd_QName(name))))
+        history = dataset.graph(term("test:history"))
+        data = dataset.graph(term("test:data"))
+        folder = Folder("urn:test:folder")
+        target = URIRef(str(folder.iri))
+        entry, other = URIRef("urn:test:entry"), URIRef("urn:test:other")
+        history.add((entry, RDF.type, term("oldap:PropertyHistory")))
+        history.add((entry, term("oldap:historyResource"), target))
+        history.add((entry, term("oldap:historyValue"), target))
+        _empty(self.policy, folder)
+
+        # Neither an audit type on a live resource nor a history-like predicate
+        # outside its intended context exempts an actual reference.
+        data.add((entry, RDF.type, term("oldap:PropertyHistory")))
+        for graph, triple in (
+            (data, (entry, term("oldap:historyValue"), target)),
+            (history, (other, term("oldap:historyValue"), target)),
+            (history, (entry, term("shared:inStagingFolder"), target)),
+            (data, (other, term("shared:inStagingFolder"), target)),
+            (data, (target, term("shared:referencedMediaObject"), other)),
+            (data, (target, term("shared:hasMediaObject"), other)),
+        ):
+            with self.subTest(graph=graph.identifier, triple=triple):
+                graph.add(triple)
+                with self.assertRaises(OldapErrorInUse):
+                    _empty(self.policy, folder)
+                graph.remove(triple)
 
     def test_cycle_rejected_even_for_admin(self):
         self.con.userdata.inProject[PROJECT.projectIri].add(

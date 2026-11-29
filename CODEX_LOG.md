@@ -1,3 +1,21 @@
+### Update 2026-11-29 15:16
+- Decisions: Release the archive return workflow and history-aware folder deletion as stable patch 1.2.7.
+- Implementation: Align package, runtime and Jena build version and document the release.
+- Open: Publish and verify both distributions.
+- Risks/Assumptions: The API must consume this version before exposing the new commands.
+
+### Update 2026-11-29 12:52
+- Decisions: Retain property history when checking whether an archive unit or staging folder is empty.
+- Implementation: Exclude only typed historyResource and historyValue links in the project history graph. Covered both historical links, current placements, attached media and misleading history-shaped links with isolated RDF fixtures.
+- Open: No data migration required.
+- Risks/Assumptions: Archive-domain, archive-return and resource-history suites passed (62 tests).
+
+### Update 2026-11-29 12:28
+- Decisions: Return catalogue media through a revision-bound, permission-checked lifecycle command. Staging owns final deletion.
+- Implementation: Added visible/hidden usage review, scoped atomic detachment and reclassification, private area grants, exact retries and metadata restoration including structured Dating. Generic catalogue deletion is guarded.
+- Open: Release the coordinated library, API and frontend changes before operator acceptance.
+- Risks/Assumptions: 140 focused tests passed. Disposable Jena/API acceptance covered public ACL withdrawal, hidden usages, durable replay, original file identity, exact Dating/OCR recataloguing and final staging deletion.
+
 ### Update 2026-11-27 13:59
 - Decisions: Complete the authorized 1.2.6 library release.
 - Implementation: Pushed main and tag v1.2.6. Downloaded both PyPI distributions and matched their SHA-256 hashes to the local builds. See docs/release-1.2.6-results.json.

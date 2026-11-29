@@ -134,6 +134,9 @@ class ArchiveTransfer:
             policy.context.iri2qname(r) or Iri(Xsd_anyURI(r)): p
             for r, p in grants.items()
         }
+        from oldaplib.src.archive_return_draft import restore_requested_fields
+        if kwargs.get("properties"):
+            kwargs["properties"] = restore_requested_fields(source, target, kwargs["properties"], policy)
         return cls(folder, source)
 
     def finish(self, result, policy):
@@ -178,3 +181,5 @@ class ArchiveTransfer:
             f"""INSERT DATA {{ GRAPH <urn:oldap:archive-operations> {{
             <urn:oldap:archive:audit:{uuid4()}> <urn:oldap:archive:record> {payload} . }} }}"""
         )
+        from oldaplib.src.archive_return_draft import clear_return_draft
+        clear_return_draft(self.source, policy)

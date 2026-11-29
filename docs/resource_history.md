@@ -61,7 +61,10 @@ Class transformations also record changed business properties and an optional
 source link. New-instance creation and whole-instance deletion do not generate
 property versions. Deletion retains existing history but makes it inaccessible
 through this API, which requires a readable live instance; resource resurrection
-is outside scope. History references do not prevent deletion. Raw SPARQL writers
+is outside scope. When checking empty staging folders and archive units, the
+archive guard ignores historical resource identities and prior property values on
+typed entries in the project history graph. Current incoming links and attached
+media still prevent deletion. Raw SPARQL writers
 bypassing resource operations do not automatically generate history.
 
 Jena managed fulltext accepts explicit `...data` graphs only; `...history` cannot
