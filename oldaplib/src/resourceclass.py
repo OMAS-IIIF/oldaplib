@@ -338,40 +338,16 @@ class ResourceClass(Model, Notify):
     def __eq__(self, other: Self):
         return self._as_dict() == other._as_dict()
 
-    def check_for_permissions(self) -> (bool, str):
-        """
-        Evaluates whether the logged-in user (referred to as "actor") has the required
-        permissions to create a user in the specified project or within the system. The
-        function checks both system-level and project-level permissions and determines
-        if the actor is authorized.
-
-        :return: A tuple where the first element is a boolean indicating whether the
-            actor has the necessary permissions, and the second element is a string
-            detailing the result or reason for failure.
-        :rtype: tuple[bool, str]
-        :raises OldapError: If the logged-in user is not associated with a project.
-        """
-        #
-        # First we check if the logged-in user ("actor") has the permission to create a user for
-        # the given project!
-        #
-        actor = self._con.userdata
-        sysperms = actor.inProject.get(Iri('oldap:SystemProject'))
-        if sysperms and AdminPermission.ADMIN_OLDAP in sysperms:
-            #
-            # user has root privileges!
-            #
+    def check_for_permissions(self) -> tuple[bool, str]:
+        """Check system administration or class write permission for the owning project IRI."""
+        grants = self._con.userdata.inProject
+        if AdminPermission.ADMIN_OLDAP in (grants.get(Iri('oldap:SystemProject')) or ()):
             return True, "OK – IS ROOT"
-        else:
-            if not self._project:
-                return False, f'Actor has no ADMIN_MODEL permission. Actor not associated with a project.'
-            proj = self._project.projectShortName
-            if actor.inProject.get(proj) is None:
-                return False, f'Actor has no ADMIN_MODEL permission for project "{proj}"'
-            else:
-                if AdminPermission.ADMIN_MODEL not in actor.inProject.get(proj):
-                    return False, f'Actor has no ADMIN_MODEL permission for project "{proj}"'
-            return True, "OK"
+        if not self._project:
+            return False, 'Actor has no ADMIN_MODEL permission. Actor not associated with a project.'
+        if AdminPermission.ADMIN_MODEL not in (grants.get(self._project.projectIri) or ()):
+            return False, f'Actor has no ADMIN_MODEL permission for project "{self._project.projectShortName}"'
+        return True, "OK"
 
     def pre_transform(self, attr: AttributeClass, value: Any, validate: bool = False) -> Any:
         if attr == ResClassAttribute.SUPERCLASS:

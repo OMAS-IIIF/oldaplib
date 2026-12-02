@@ -1,3 +1,15 @@
+### Update 2026-12-02 17:16
+- Decisions: Package the IRI-based permission checks as patch release 1.2.8.
+- Implementation: Updated the package, runtime and Jena build version markers, and added release notes.
+- Open: Verify and publish the distributions, then update API consumers.
+- Risks/Assumptions: Python dependencies and the Jena service protocol are unchanged.
+
+### Update 2026-12-02 17:09
+- Decisions: Resolve project-scoped ADMIN_MODEL grants by project IRI for model and resource-class writes. Keep the short name in permission errors.
+- Implementation: Fixed both checks. An isolated RDFLib regression exercises class creation through DataModel.update() and verifies that ADMIN_MODEL in another project plus local ADMIN_LISTS is insufficient. All 35 selected model, external ontology and reifier tests pass.
+- Open: Release the library and update the consuming API when ready.
+- Risks/Assumptions: Verification used an in-memory dataset with Redis caches mocked.
+
 ### Update 2026-11-29 15:18
 - Decisions: Verify the published 1.2.7 wheel and source distribution against the release build.
 - Implementation: Pushed main and tag v1.2.7 and matched each downloaded PyPI artifact to its local SHA-256 and registry metadata.

@@ -139,28 +139,16 @@ class DataModel(Model):
             **({'resclasses': [x for x in self.__resclasses.values()]} if self.__resclasses else {}),
         }
 
-    def check_for_permissions(self) -> (bool, str):
-        #
-        # First we check if the logged-in user ("actor") has the permission to create a user for
-        # the given project!
-        #
-        actor = self._con.userdata
-        sysperms = actor.inProject.get(Iri('oldap:SystemProject'))
-        if sysperms and AdminPermission.ADMIN_OLDAP in sysperms:
-            #
-            # user has root privileges!
-            #
+    def check_for_permissions(self) -> tuple[bool, str]:
+        """Check system administration or model write permission for the owning project IRI."""
+        grants = self._con.userdata.inProject
+        if AdminPermission.ADMIN_OLDAP in (grants.get(Iri('oldap:SystemProject')) or ()):
             return True, "OK – IS ROOT"
-        else:
-            if not self._project:
-                return False, f'Actor has no ADMIN_MODEL permission. Actor not associated with a project.'
-            proj = self._project.projectShortName
-            if actor.inProject.get(proj) is None:
-                return False, f'Actor has no ADMIN_MODEL permission for project "{proj}"'
-            else:
-                if AdminPermission.ADMIN_MODEL not in actor.inProject.get(proj):
-                    return False, f'Actor has no ADMIN_MODEL permission for project "{proj}"'
-            return True, "OK"
+        if not self._project:
+            return False, 'Actor has no ADMIN_MODEL permission. Actor not associated with a project.'
+        if AdminPermission.ADMIN_MODEL not in (grants.get(self._project.projectIri) or ()):
+            return False, f'Actor has no ADMIN_MODEL permission for project "{self._project.projectShortName}"'
+        return True, "OK"
 
     def __deepcopy__(self, memo: dict[Any, Any]) -> Self:
         if id(self) in memo:
