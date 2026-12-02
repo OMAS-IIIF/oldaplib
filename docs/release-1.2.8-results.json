@@ -1,0 +1,24 @@
+{
+  "verified_at": "2026-12-02T17:17:49.029133+01:00",
+  "version": "1.2.8",
+  "source_commit": "020227e4b8dd0dc8d18e31a6ab5b2ee96d939fd1",
+  "git_tag": "v1.2.8",
+  "pypi": [
+    {
+      "file": "oldaplib-1.2.8-py3-none-any.whl",
+      "sha256": "72dbedfd2287ba3f294b96c1391e2441a9f83c603398a795ce68308796448c10",
+      "url": "https://files.pythonhosted.org/packages/57/40/168348e1a8804b438d8bb766023c9fc1ffacd306a694b993b56e9e84a734/oldaplib-1.2.8-py3-none-any.whl",
+      "download_verified": true
+    },
+    {
+      "file": "oldaplib-1.2.8.tar.gz",
+      "sha256": "68b3e30ca864d1d8f52348816751d8e82ea673d792b118fafa683f7bfbc2edc5",
+      "url": "https://files.pythonhosted.org/packages/84/6a/50887bede70a1dddaad3291e20ce3efb8387f586c3a5f26558bb52f569ed/oldaplib-1.2.8.tar.gz",
+      "download_verified": true
+    }
+  ],
+  "verification": {
+    "installed_wheel": "35 isolated model/permission tests passed",
+    "lock_and_build": "Poetry lock check, wheel and sdist passed"
+  }
+}

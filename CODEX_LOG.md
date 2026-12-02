@@ -1,3 +1,9 @@
+### Update 2026-12-02 17:17
+- Decisions: Verify both 1.2.8 distributions against the local build after publishing.
+- Implementation: Pushed main and tag v1.2.8, published the wheel and sdist, and matched each PyPI download to the local SHA-256 and registry metadata.
+- Open: Roll out API consumers separately.
+- Risks/Assumptions: The installed wheel passed 35 isolated permission, data model and reifier tests.
+
 ### Update 2026-12-02 17:16
 - Decisions: Package the IRI-based permission checks as patch release 1.2.8.
 - Implementation: Updated the package, runtime and Jena build version markers, and added release notes.
