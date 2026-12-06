@@ -1,8 +1,10 @@
 # OLDAPlib Project Context
 
+- The Java service 1.2.9 supports authenticated SPARQL updates up to 4 MiB. Older builds cap these updates at 256 KiB. See the [private service transport contract](docs/migration/graphdb-to-jena-cutover.md#persistent-private-backend-service-implemented-2026-11-02).
+
 - The opt-in archive lifecycle supports reviewed catalogue return, private draft restoration and permanent deletion from staging. The original medium keeps its binary identity. See [Private repository lifecycle](docs/private_repository_lifecycle.md).
 
-- Stable release 1.2.8 is on PyPI. Project-scoped model writes resolve grants using the owning project IRI. See the [release notes](docs/release-1.2.8.md) and [verified distributions](docs/release-1.2.8-results.json).
+- Release 1.2.9 versions the bounded Java UPDATE correction; Python model permission behavior and dependencies are unchanged from 1.2.8. See [release notes](docs/release-1.2.9.md) and [distribution/service evidence](docs/release-1.2.9-results.json). The matching Java artifact requires a separate deployment; package installation does not update a running service.
 
 - Jena reconciles missing transaction-end replies with actor-bound status. Confirmed commit or rollback closes the archive writer's transaction journal. See the [persistent service transaction guarantee](docs/migration/graphdb-to-jena-cutover.md#persistent-private-backend-service-implemented-2026-11-02).
 

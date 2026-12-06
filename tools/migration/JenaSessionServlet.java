@@ -18,6 +18,10 @@ import org.apache.jena.fuseki.main.FusekiServer;
  * no JWT/password/role logic is copied here. Never expose this transport publicly.
  */
 public class JenaSessionServlet extends HttpServlet {
+    private static final int REQUEST_LIMIT = 256 * 1024;
+    // A resource replacement may carry old and new OCR text and layout literals.
+    private static final int UPDATE_LIMIT = 4 * 1024 * 1024;
+
     final JenaSessionEngine engine;
     final HttpClient verifier = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     final URI verificationUrl;
@@ -87,6 +91,15 @@ public class JenaSessionServlet extends HttpServlet {
     /** Probe-only timing extension; the service emits no diagnostic headers. */
     void writeTimings(HttpServletRequest request, HttpServletResponse response, long authentication, long dispatch) { }
 
+    /** Bound the incoming bytes even when the HTTP client streams without a length. */
+    private static byte[] readBody(HttpServletRequest request, int limit) throws IOException {
+        if (request.getContentLengthLong() > limit)
+            throw new JenaSessionEngine.Refusal(413, "Request too large");
+        byte[] bytes = request.getInputStream().readNBytes(limit + 1);
+        if (bytes.length > limit) throw new JenaSessionEngine.Refusal(413, "Request too large");
+        return bytes;
+    }
+
     @Override protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             long authenticationStart = System.nanoTime();
@@ -99,8 +112,7 @@ public class JenaSessionServlet extends HttpServlet {
                 if (expected == null || expected.isBlank() || supplied == null
                     || !MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8)))
                     throw new JenaSessionEngine.Refusal(401, "Invalid bootstrap credentials");
-                byte[] bytes = request.getInputStream().readNBytes(262145);
-                if (bytes.length > 262144) throw new JenaSessionEngine.Refusal(413, "Request too large");
+                byte[] bytes = readBody(request, REQUEST_LIMIT);
                 long authenticationNanos = System.nanoTime() - authenticationStart;
                 long dispatchStart = System.nanoTime();
                 String result = engine.dispatch("READ", UUID.randomUUID(), "bootstrap", new String(bytes, StandardCharsets.UTF_8));
@@ -115,8 +127,7 @@ public class JenaSessionServlet extends HttpServlet {
             if (path.length != 3) throw new JenaSessionEngine.Refusal(404, "Expected /operation/uuid");
             String operation = path[1];
             UUID id = UUID.fromString(path[2]);
-            byte[] bytes = request.getInputStream().readNBytes(262145);
-            if (bytes.length > 262144) throw new JenaSessionEngine.Refusal(413, "Request too large");
+            byte[] bytes = readBody(request, operation.equals("UPDATE") ? UPDATE_LIMIT : REQUEST_LIMIT);
             if (Set.of("FULLTEXT_STATE", "FULLTEXT_APPLY").contains(operation)) {
                 // This is a service maintenance capability, not an OLDAP role.
                 // Public API model-admin authorization must precede its future use.

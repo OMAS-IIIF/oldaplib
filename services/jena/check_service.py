@@ -43,10 +43,11 @@ def run(distribution, java_home, output, *, backup_check=None, transaction_count
     headers = {'Authorization': 'Bearer ' + peer.token('actor'), 'X-Oldap-Service-Key': peer.transport_secret}
     other = {**headers, 'Authorization': 'Bearer ' + peer.token('other')}
     bootstrap, fulltext = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    lifetime_ms = 5000  # Allow the maximum-size update to parse and commit on CI.
     config = output / 'service.properties'
     config.write_text(f'''dataset={output / 'dataset'}
 port={port}
-transactionLifetimeMillis=500
+transactionLifetimeMillis={lifetime_ms}
 identityUrl={peer.url}
 identitySecret={peer.secret}
 serviceSecret={peer.transport_secret}
@@ -104,6 +105,18 @@ fulltextSecret={fulltext}
         send('READ', body='ASK {}', expected=503)
         peer.mode = 'normal'
         check('Unavailable identity verification fails closed', True)
+        # Padding after valid SPARQL makes the boundary independent of literal/index limits.
+        update = b'INSERT DATA { GRAPH <urn:service:test> { <urn:body-limit> <urn:value> 1 } }'
+        maximum = 4 * 1024 * 1024
+        boundary = uuid4()
+        # Preflight the oversized requests outside the short-lived fixture transaction.
+        send('UPDATE', boundary, update.ljust(maximum + 1), expected=413)
+        send('READ', body=b'ASK {}'.ljust(256 * 1024 + 1), expected=413)
+        send('BEGIN', boundary)
+        send('UPDATE', boundary, update.ljust(maximum))
+        send('COMMIT', boundary)
+        check('Authenticated UPDATE accepts 4 MiB and larger bodies receive 413',
+              ask('urn:body-limit'))
         ids = []
         for number in range(transaction_count):
             identifier = uuid4()
@@ -132,7 +145,7 @@ fulltextSecret={fulltext}
         check('Unreserved identifier remains unknown', send('STATUS', uuid4()).text == 'unknown')
         expired = uuid4()
         send('BEGIN', expired)
-        time.sleep(.7)
+        time.sleep(lifetime_ms / 1000 + 0.2)
         send('COMMIT', expired, expected=409)
         send('BEGIN', expired, expected=409)
         check('Expiry releases writer but consumes identifier', send('STATUS', expired).text == 'aborted')

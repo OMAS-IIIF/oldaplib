@@ -344,6 +344,13 @@ The explicit build source list reuses them without copying logic. The diagnostic
 `FusekiSessionProbe` subclass is excluded from the service artifact. Its historical
 source-launch interface remains available for existing acceptance runners.
 
+The private servlet accepts up to 4 MiB of UTF-8 SPARQL per authenticated
+`UPDATE`. A resource replacement can include both the previous and renewed OCR
+text and extraction provenance in one statement. Other request bodies, including
+bootstrap and project transfer, retain the 256 KiB limit. Larger requests return
+HTTP 413 before dispatch. Rebuild and roll out the Java service to apply this
+change.
+
 **Transaction guarantee:** BEGIN first commits a small `reservedBy` admission record
 in the existing protected receipt graph, then opens the application transaction.
 A failure/expiry/abort still consumes that UUID. COMMIT stores the separate `owner`

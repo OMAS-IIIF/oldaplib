@@ -1,3 +1,15 @@
+### Update 2026-12-07 00:41
+- Decisions: Release patch 1.2.9 with the pending bounded Java UPDATE correction; preserve the 1.2.8 Python API and locked dependencies.
+- Implementation: Updated package/runtime/service version markers; built wheel/sdist and a fresh Java service. Installed-wheel verification passes 35 isolated tests; the disposable packaged-service suite passes 26 checks, including 4 MiB body limits, 300 commits and crash/fulltext recovery.
+- Open: Publish and verify PyPI distributions, then update consumers; Java service deployment remains separate.
+- Risks/Assumptions: Only owned temporary storage/listeners used. Installing the Python wheel alone does not apply the Java transport change.
+
+### Update 2026-12-06 22:57
+- Decisions: Allow bounded authenticated UPDATE requests up to 4 MiB for atomic resource replacements. Other request bodies retain their 256 KiB cap.
+- Implementation: Enforced declared and streamed body limits before dispatch. Added a packaged service boundary check and documented the protocol. Both archived Swisscovery OCR replacements passed with full readback.
+- Open: Version and deploy the rebuilt Java service through the normal release workflow.
+- Risks/Assumptions: The bound is on serialized request bytes; exceptionally large updates can still receive HTTP 413.
+
 ### Update 2026-12-02 17:17
 - Decisions: Verify both 1.2.8 distributions against the local build after publishing.
 - Implementation: Pushed main and tag v1.2.8, published the wheel and sdist, and matched each PyPI download to the local SHA-256 and registry metadata.
