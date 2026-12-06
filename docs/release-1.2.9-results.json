@@ -1,7 +1,7 @@
 {
   "version": "1.2.9",
-  "verified_at": "2026-12-07T00:41:58.615985+01:00",
-  "published": false,
+  "verified_at": "2026-12-07T00:43:12.430986+01:00",
+  "published": true,
   "python_tests": {
     "installed_wheel": 35,
     "result": "passed",
@@ -66,5 +66,21 @@
     }
   },
   "release_directory": "/tmp/oldaplib-release-1.2.9-20261207",
-  "deployment": "Not performed; a Python package upgrade does not replace the Java service."
+  "deployment": "Not performed; a Python package upgrade does not replace the Java service.",
+  "source_commit": "1a8eb7ad0a080a5f2e15f43785cb55ca1460a02f",
+  "git_tag": "v1.2.9",
+  "pypi": [
+    {
+      "file": "oldaplib-1.2.9-py3-none-any.whl",
+      "sha256": "e3a023f1dbaa1235d0fcfc5374d58c0fd8c65704ec50e1a64415ec32e4430298",
+      "url": "https://files.pythonhosted.org/packages/39/52/8ac1cd359694fdb586216d40754f2312ca63f3ca4af80683a6e69d8f62a3/oldaplib-1.2.9-py3-none-any.whl",
+      "download_verified": true
+    },
+    {
+      "file": "oldaplib-1.2.9.tar.gz",
+      "sha256": "45e0e4a94c4f6d7296f2cf779d72d5496b3d4c5d542e17d9316f8cc5c058fb93",
+      "url": "https://files.pythonhosted.org/packages/ff/bf/c7b5d67613337b445d74b777c01b30c305f48d7aaddcb56ed1fbe7c4df0c/oldaplib-1.2.9.tar.gz",
+      "download_verified": true
+    }
+  ]
 }
