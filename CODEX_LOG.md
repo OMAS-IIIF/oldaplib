@@ -1,3 +1,9 @@
+### Update 2026-12-07 01:21
+- Decisions: Record verified Home and production activation of the complete Java service 1.2.9.
+- Implementation: Added per-target evidence, rollback paths and health/no-op-plan results to the release receipt; updated current release context.
+- Open: KIMnet archival imports and its new weekly timer remain separate.
+- Risks/Assumptions: Live checks confirm readiness and selected versions; disposable acceptance remains the evidence for mutation boundaries. Historical verification limitations are retained.
+
 ### Update 2026-12-07 01:00
 - Decisions: Publish the accepted library source release.
 - Implementation: Pushed main and exact source tag v1.2.9 atomically without force; recorded Git publication in the release receipt. PyPI artifact evidence is unchanged.

@@ -4,7 +4,7 @@
 
 - The opt-in archive lifecycle supports reviewed catalogue return, private draft restoration and permanent deletion from staging. The original medium keeps its binary identity. See [Private repository lifecycle](docs/private_repository_lifecycle.md).
 
-- Published release 1.2.9 versions the bounded Java UPDATE correction; Python model permission behavior and dependencies are unchanged from 1.2.8. See [release notes](docs/release-1.2.9.md) and [distribution/service evidence](docs/release-1.2.9-results.json). The matching Java artifact requires a separate deployment; package installation does not update a running service.
+- Published release 1.2.9 versions the bounded Java UPDATE correction; Python model permission behavior and dependencies are unchanged from 1.2.8. See [release notes](docs/release-1.2.9.md) and [distribution/service evidence](docs/release-1.2.9-results.json). The matching complete Java service is separately deployed and verified on Home and production; package installation alone does not update a running service.
 
 - Jena reconciles missing transaction-end replies with actor-bound status. Confirmed commit or rollback closes the archive writer's transaction journal. See the [persistent service transaction guarantee](docs/migration/graphdb-to-jena-cutover.md#persistent-private-backend-service-implemented-2026-11-02).
 

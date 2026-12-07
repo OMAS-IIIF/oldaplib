@@ -9,7 +9,9 @@ dispatch; oversized bodies receive HTTP 413.
 The Python library API and dependency lock are unchanged from 1.2.8. Installing
 the Python package alone does not replace the Java service: deploy the matching
 rebuilt service artifact separately through the existing controlled workflow.
-No live deployment is part of this release.
+The complete Java service 1.2.9 has now been separately activated on Home and
+production. Both report ready health; final deployment plans require no changes.
+Per-target evidence and rollback paths are recorded in the release receipt.
 
 The installed wheel passes 35 isolated permission, data-model and reifier tests.
 The rebuilt service is checked against owned storage, including body boundaries,
