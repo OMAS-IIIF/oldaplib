@@ -29,6 +29,24 @@
       "library": "1.2.11",
       "verified": true
     },
-    "production_changed": false
+    "production_changed": true,
+    "production": {
+      "status": "deployment-and-minimum-model-update-verified",
+      "verified_at": "2026-12-07T23:36:00.091207+00:00",
+      "workspace_receipt": "../oldap-setup/docs/production-kimnet-deployment-20261208.json",
+      "java_jena": "1.2.9 unchanged",
+      "model": {
+        "minCount": 0,
+        "maxCount": 1,
+        "taxonomy_preserved": true,
+        "replay_operations": 0,
+        "only_semantic_change": "ArchiveObject dcterms:type minCount 1 -> 0"
+      },
+      "metadata_reconciliation": "Separate follow-on operation; not included in this deployment receipt.",
+      "timer_at_deployment_handoff": "stopped; enabled state and unit files preserved",
+      "api": "1.2.11",
+      "library": "1.2.11",
+      "verified": true
+    }
   }
 }
