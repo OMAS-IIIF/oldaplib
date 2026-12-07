@@ -1,3 +1,9 @@
+### Update 2026-12-07 02:00
+- Decisions: Release Python transport patch 1.2.10 with opt-in credential-provider renewal for long Jena jobs. Preserve short token lifetime, unchanged authority and no mutation replay; token-only clients cannot renew.
+- Implementation: Re-prove the current password via fresh private user reads, reject changed identity/authVersion/grants, and renew before authenticated requests near expiry. BEGIN/end renewal happens before ownership transitions. ABORT/STATUS may use a still-valid original token for cleanup after failed renewal. Added isolated regressions; 93 tests and 9 subtests pass across renewal, transport, pooling, authentication and revocation. Version metadata and transport documentation updated.
+- Open: Installed-wheel acceptance and consuming disposable Jena expiry acceptance before publication; deployment remains separately controlled.
+- Risks/Assumptions: No Java implementation or deployed service change is required. Renewal callback values and exceptions are not retained/logged; existing failed/uncertain requests are never retried.
+
 ### Update 2026-12-07 01:21
 - Decisions: Record verified Home and production activation of the complete Java service 1.2.9.
 - Implementation: Added per-target evidence, rollback paths and health/no-op-plan results to the release receipt; updated current release context.

@@ -4,6 +4,7 @@ Keeps Connection's credential/JWT implementation and public query/transaction
 surface. The configured endpoint owns one dataset; GraphDB-specific maintenance
 operations fail explicitly. No automatic update or callback replay is performed.
 """
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 import json
@@ -13,15 +14,21 @@ import weakref
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+import bcrypt
+import jwt
 import requests
 from rdflib import Graph
 
+from oldaplib.src.authentication import AuthorizationContext
 from oldaplib.src.connection import Connection
 from oldaplib.src.enums.sparql_result_format import SparqlResultFormat
 from oldaplib.src.helpers.context import Context
 from oldaplib.src.helpers.jena_user_query import jena_user_query
+from oldaplib.src.helpers.query_processor import QueryProcessor
+from oldaplib.src.userdataclass import UserData
 from oldaplib.src.helpers.oldaperror import (
-    OldapError, OldapErrorAlreadyExists, OldapErrorConfiguration, OldapErrorUpdateFailed, OldapErrorValue,
+    OldapError, OldapErrorAlreadyExists, OldapErrorConfiguration, OldapErrorNoPermission,
+    OldapErrorUpdateFailed, OldapErrorValue,
 )
 from oldaplib.src.mutation_gate import transaction_opened, transaction_closed, track_transaction_end
 
@@ -72,7 +79,31 @@ class JenaConnection(Connection):
     _resource_search_rdf12 = True
     _managed_fulltext = True
 
-    def __init__(self, **kwargs):
+    def __init__(self, *, credential_provider: Callable[[], str] | None = None, **kwargs):
+        """Authenticate once, optionally re-proving credentials for long jobs.
+
+        Args:
+            credential_provider: Opt-in zero-argument callback returning the
+                current password for the initial user. Prefer reading a protected
+                credential file; the connection never retains the returned value.
+                Only explicit credential logins support renewal, not bearer-token
+                or anonymous connections. Initial login still uses ``credentials``.
+            **kwargs: The ordinary :class:`Connection` constructor arguments.
+
+        Renewal occurs before sending requests near token expiry. It reloads the
+        user through the private bootstrap transport and verifies password,
+        identity, authVersion and unchanged authorization. Changed grants require
+        a new connection so prior client permission checks cannot be reused.
+        Active/uncertain session ownership is retained; requests are never replayed.
+        """
+        if credential_provider is not None and (
+                not callable(credential_provider) or kwargs.get('token') is not None
+                or not kwargs.get('userId') or str(kwargs['userId']) == 'unknown'
+                or not kwargs.get('credentials')):
+            raise OldapErrorConfiguration('Jena credential renewal requires an explicit credential login.')
+        self._credential_provider = None  # Bootstrap must never trigger renewal.
+        self._renewal_subject = None
+        self._renew_at = 0.0
         self._jena = JenaSettings.from_environment()
         if kwargs.get('server') not in (None, self._jena.url) or kwargs.get('repo') not in (None, 'jena'):
             raise OldapErrorConfiguration('Jena connections cannot override the configured dataset endpoint.')
@@ -91,9 +122,66 @@ class JenaConnection(Connection):
         cleanup = weakref.finalize(self, self._http.close)
         try:
             super().__init__(**kwargs)
+            if credential_provider is not None:
+                self._renewal_subject = self._authorization_snapshot(self.userdata, self.auth_version)
+                self._renew_at = self._renewal_deadline(self.token)
+                self._credential_provider = credential_provider
         except BaseException:
             cleanup()
             raise
+
+    @staticmethod
+    def _authorization_snapshot(context, auth_version):
+        """Pin immutable identity and grants, excluding any credential material."""
+        return (str(context.userId), str(context.userIri), auth_version,
+                json.dumps(context.to_claims(), sort_keys=True))
+
+    def _renewal_deadline(self, token):
+        """Read timing only from a locally issued token, never authorization.
+
+        The token has already been issued after credential proof by our codec.
+        Unverified decoding here only obtains its exact integer expiry; neither
+        identity nor grants are accepted from this timing read.
+        """
+        expiry = jwt.decode(token, options={'verify_signature': False})['exp']
+        margin = min(60.0, self.token_codec.settings.access_ttl_seconds / 2)
+        return expiry - margin
+
+    def _renew_access_if_needed(self, *, allow_valid_token=False):
+        """Re-prove authority before sending, without replaying an operation.
+
+        ABORT and STATUS may use the still-valid original token to close or
+        inspect their already owned session. They grant no new write authority;
+        a failed proactive renewal must not prevent this safe cleanup. Expired
+        tokens still require the normal credential proof for every operation.
+        """
+        provider = getattr(self, '_credential_provider', None)
+        if provider is None or time.time() < self._renew_at:
+            return
+        if allow_valid_token and time.time() < jwt.decode(
+                self.token, options={'verify_signature': False})['exp']:
+            return
+        try:
+            credentials = provider()
+            if not isinstance(credentials, str) or not credentials:
+                raise ValueError('Credential provider did not return a password')
+            context = Context(name=self.context_name)
+            result = self._bootstrap_query(self._bootstrap_user_query(context, self.userid))
+            user = UserData.from_query(QueryProcessor(context=context, query_result=result))
+            password_matches = bcrypt.checkpw(credentials.encode('utf-8'), str(user.credentials).encode('utf-8'))
+        except Exception:
+            # A callback exception can contain passwords or private paths.
+            raise OldapErrorConfiguration('Jena credential renewal unavailable; no operation was sent.') from None
+        finally:
+            credentials = None
+        fresh = AuthorizationContext.from_user_data(user)
+        if (not user.isActive or not password_matches
+                or self._authorization_snapshot(fresh, int(user.authVersion)) != self._renewal_subject
+                or self._authorization_snapshot(self.userdata, self.auth_version) != self._renewal_subject):
+            raise OldapErrorNoPermission('Jena credential renewal refused; start a new authenticated connection.')
+        token = self.token_codec.issue_access_token(fresh)
+        deadline = self._renewal_deadline(token)
+        self._token, self._renew_at = token, deadline
 
     def _send(self, operation, body='', *, bootstrap=False, admin=False, timeout=None):
         """Reuse the transport, send once, and keep errors free of credentials.
@@ -101,6 +189,10 @@ class JenaConnection(Connection):
         Closing the HTTP pool only releases sockets; transaction ownership and
         uncertain outcomes still follow the explicit commit/abort protocol.
         """
+        # Transaction entry/end methods renew once before changing ownership.
+        # Rechecking here could turn a local failure into a false unknown outcome.
+        if not bootstrap and operation not in {'BEGIN', 'COMMIT', 'ABORT'}:
+            self._renew_access_if_needed(allow_valid_token=operation == 'STATUS')
         cache = getattr(self, '_scoped_schema_graphs', None)
         if cache is not None and operation not in {'READ', 'FULLTEXT_READ'}:
             cache.clear()
@@ -171,6 +263,8 @@ class JenaConnection(Connection):
         if self.in_transaction():
             raise OldapError('A Jena transaction is already active or uncertain.')
         for attempt in range(len(_BEGIN_RETRY_DELAYS) + 1):
+            # A local reauthentication failure must not allocate false ownership.
+            self._renew_access_if_needed()
             self._session_id = uuid4()
             # Track every admission before sending: a lost reply may conceal
             # an active writer and must remain visible to recovery tooling.
@@ -209,6 +303,8 @@ class JenaConnection(Connection):
         """Commit once, reporting failure if Jena confirms that the session aborted."""
         if not self.in_transaction():
             raise OldapError('No Jena transaction started.')
+        if not self._uncertain:
+            self._renew_access_if_needed()
         if self._end_session('COMMIT', 'committed') == 'aborted':
             raise OldapErrorUpdateFailed('Jena aborted the transaction before commit.')
 
@@ -216,8 +312,10 @@ class JenaConnection(Connection):
         """Abort a known active session; never claim rollback after uncertain commit."""
         if self._uncertain:
             raise OldapErrorConfiguration('Cannot claim rollback of an uncertain Jena transaction.')
-        if self.in_transaction() and self._end_session('ABORT', 'aborted') == 'committed':
-            raise OldapErrorUpdateFailed('Jena already committed the transaction; rollback failed.')
+        if self.in_transaction():
+            self._renew_access_if_needed(allow_valid_token=True)
+            if self._end_session('ABORT', 'aborted') == 'committed':
+                raise OldapErrorUpdateFailed('Jena already committed the transaction; rollback failed.')
 
     @track_transaction_end
     def _end_session(self, operation: str, expected: str) -> str:
