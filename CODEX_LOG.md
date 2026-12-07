@@ -1,3 +1,9 @@
+### Update 2026-12-07 02:07
+- Decisions: Publish exact accepted oldaplib 1.2.10 artifacts after independent security review and real disposable-service expiry acceptance.
+- Implementation: Source and installed-wheel suites each pass 93 tests/9 subtests; consuming harvester passes all 50 API/Jena checks, including actual short-token renewal and no-replay writes across expiry. Poetry wheel/sdist published to PyPI and both downloaded hashes verified. Evidence: docs/release-1.2.10-results.json.
+- Open: Consuming harvester image publication/deployment and controlled import resumption are managed separately.
+- Risks/Assumptions: Python transport only; deployed Java 1.2.9 stays compatible. Initial installed-test collection path was corrected to flat copied tests because wheels correctly omit the test package; no application change was required.
+
 ### Update 2026-12-07 02:00
 - Decisions: Release Python transport patch 1.2.10 with opt-in credential-provider renewal for long Jena jobs. Preserve short token lifetime, unchanged authority and no mutation replay; token-only clients cannot renew.
 - Implementation: Re-prove the current password via fresh private user reads, reject changed identity/authVersion/grants, and renew before authenticated requests near expiry. BEGIN/end renewal happens before ownership transitions. ABORT/STATUS may use a still-valid original token for cleanup after failed renewal. Added isolated regressions; 93 tests and 9 subtests pass across renewal, transport, pooling, authentication and revocation. Version metadata and transport documentation updated.

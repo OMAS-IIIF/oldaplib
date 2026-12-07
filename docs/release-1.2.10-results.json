@@ -1,0 +1,49 @@
+{
+  "verified_at": "2026-12-07T02:02:35.202014+01:00",
+  "version": "1.2.10",
+  "source_commit": "d47bff2e42eeee4278720b07673ebc3d7cdcc5c7",
+  "published": true,
+  "java_protocol_change": false,
+  "artifacts": {
+    "oldaplib-1.2.10.tar.gz": "f3ebb570c5b865dfd5dfa442172d23e8e0d6547579f8759763d5a9a7e41e1fce",
+    "oldaplib-1.2.10-py3-none-any.whl": "3d102aae7f35742421957ed8cefcc7c61b30d7af9a80ccaaea9db418f3db3daf"
+  },
+  "verification": {
+    "source_tests": 93,
+    "source_subtests": 9,
+    "installed_wheel_tests": 93,
+    "installed_wheel_subtests": 9,
+    "independent_review": "passed",
+    "poetry_check": true,
+    "disposable_jena": {
+      "status": "passed",
+      "checks": 50,
+      "evidence": "/Users/rosenth/Library/Application Support/OLDAP/releases/20261207-harvesters-0.1.20/jena/results.json",
+      "includes": [
+        "Actual two-second token expiry followed by authenticated ASK",
+        "UPDATE and COMMIT across expiry preserve the original session and are each sent once",
+        "Independent readback confirms committed data",
+        "Existing KIMnet replay, partial rollback and public rights checks"
+      ]
+    }
+  },
+  "bundle": "/tmp/oldaplib-release-1.2.10-20261207",
+  "notes": [
+    "Installed-wheel collection initially used repository package test paths absent from the wheel; flat copied tests passed with imports asserted under the installed-wheel target.",
+    "No production writes, live service restarts or deployment performed by library acceptance."
+  ],
+  "git_tag": "v1.2.10",
+  "pypi": {
+    "oldaplib-1.2.10.tar.gz": {
+      "sha256": "f3ebb570c5b865dfd5dfa442172d23e8e0d6547579f8759763d5a9a7e41e1fce",
+      "url": "https://files.pythonhosted.org/packages/08/39/f4f10b04be1e09b96309c8dc2328961156d6635139df1cc8182b06c3df6a/oldaplib-1.2.10.tar.gz",
+      "download_hash_verified": true
+    },
+    "oldaplib-1.2.10-py3-none-any.whl": {
+      "sha256": "3d102aae7f35742421957ed8cefcc7c61b30d7af9a80ccaaea9db418f3db3daf",
+      "url": "https://files.pythonhosted.org/packages/eb/d0/c722172c1ecdee87b6ecbf7da8c866508eeafd7eb5aaf280dc71a21dce6d/oldaplib-1.2.10-py3-none-any.whl",
+      "download_hash_verified": true
+    }
+  },
+  "git_pushed": false
+}

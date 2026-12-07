@@ -1,6 +1,6 @@
 # OLDAPlib Project Context
 
-- Python transport 1.2.10 adds opt-in Jena `credential_provider` renewal for long-running credential-backed clients. Every renewal re-proves the password and identical identity/authVersion/grants; token-only callers cannot renew and mutations are never replayed. See docs/migration/jena-credential-renewal.md. Java protocol/runtime changes are not required.
+- Published Python transport 1.2.10 adds opt-in Jena `credential_provider` renewal for long-running credential-backed clients. Every renewal re-proves the password and identical identity/authVersion/grants; token-only callers cannot renew and mutations are never replayed. See docs/migration/jena-credential-renewal.md. Java protocol/runtime changes are not required.
 
 - The Java service 1.2.9 supports authenticated SPARQL updates up to 4 MiB. Older builds cap these updates at 256 KiB. See the [private service transport contract](docs/migration/graphdb-to-jena-cutover.md#persistent-private-backend-service-implemented-2026-11-02).
 
