@@ -1,3 +1,9 @@
+### Update 2026-12-07 01:00
+- Decisions: Publish the accepted library source release.
+- Implementation: Pushed main and exact source tag v1.2.9 atomically without force; recorded Git publication in the release receipt. PyPI artifact evidence is unchanged.
+- Open: Consumer and Java service deployment are separate.
+- Risks/Assumptions: No rebuild, environment installation or live service operation.
+
 ### Update 2026-12-07 00:41
 - Decisions: Release patch 1.2.9 with the pending bounded Java UPDATE correction; preserve the 1.2.8 Python API and locked dependencies.
 - Implementation: Updated package/runtime/service version markers; built wheel/sdist and a fresh Java service. Installed-wheel verification passes 35 isolated tests; the disposable packaged-service suite passes 26 checks, including 4 MiB body limits, 300 commits and crash/fulltext recovery. Published both distributions and verified downloaded SHA-256 values against local builds.
