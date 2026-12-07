@@ -1,3 +1,9 @@
+### Update 2026-12-07 23:49
+- Decisions: Complete the authorized patch publication and Home-only rollout; Production unchanged.
+- Implementation: Poetry-built wheel/sdist published with matching PyPI hashes; source/tag pushed. Home API uses library 1.2.11 and passed minimal model/public readback. Coordinated evidence: ../oldap-setup/docs/home-kimnet-20261207-results.json.
+- Open: User acceptance on Home before Production promotion; no imports or schedules started.
+- Risks/Assumptions: Java 1.2.9 remains the reviewed compatible service; exact image and private rollback selectors retained.
+
 ### Update 2026-12-07 23:32
 - Decisions: Prepare patch release 1.2.11 for the optional-property constructor correction; keep dependencies and Java behavior unchanged.
 - Implementation: Updated package, bump-version, runtime and Java build markers. Poetry check/build pass; source and exact installed-wheel acceptance each pass 24 isolated tests. Release notes/evidence record artifact hashes and the unrelated default-role fixture limitation.

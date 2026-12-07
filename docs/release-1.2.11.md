@@ -16,5 +16,6 @@ passing acceptance.
 
 Dependencies and lock resolution are unchanged. The Java build version marker
 follows the package release, but this Python-only fix does not change Java
-implementation or require a Java service replacement. Publication and deployment
-are coordinated separately. See [release evidence](release-1.2.11-results.json).
+implementation or require a Java service replacement. The source commit and v1.2.11 tag are pushed; Poetry-built wheel and sdist are
+published on PyPI and their remote hashes match the accepted local artifacts.
+Home API/library 1.2.11 are active and verified; Production remains unchanged. See [release evidence](release-1.2.11-results.json).

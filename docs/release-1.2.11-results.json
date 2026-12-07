@@ -1,7 +1,7 @@
 {
   "verified_at": "2026-12-07T23:32:13.844958+01:00",
   "version": "1.2.11",
-  "published": false,
+  "published": true,
   "java_protocol_change": false,
   "artifacts": {
     "oldaplib-1.2.11-py3-none-any.whl": "e8f046608f32054f80a01d63e3abfdd66f183417e9901cce75e5212e17d8a906",
@@ -18,5 +18,17 @@
     "Installed-wheel acceptance uses an isolated --target directory, asserts import origin and version, and runs copied tests outside the checkout.",
     "Two unrelated existing test_resource_default_roles fixture errors are documented in release notes; not included in passing acceptance.",
     "No commit, push, publication or live service activation performed during this preparation."
-  ]
+  ],
+  "git_pushed": true,
+  "source_commit": "eff0704",
+  "git_tag": "v1.2.11",
+  "pypi_hashes_verified": true,
+  "deployment": {
+    "home": {
+      "api": "1.2.11",
+      "library": "1.2.11",
+      "verified": true
+    },
+    "production_changed": false
+  }
 }
