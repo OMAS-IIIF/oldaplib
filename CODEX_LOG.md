@@ -1,3 +1,15 @@
+### Update 2026-12-07 23:32
+- Decisions: Prepare patch release 1.2.11 for the optional-property constructor correction; keep dependencies and Java behavior unchanged.
+- Implementation: Updated package, bump-version, runtime and Java build markers. Poetry check/build pass; source and exact installed-wheel acceptance each pass 24 isolated tests. Release notes/evidence record artifact hashes and the unrelated default-role fixture limitation.
+- Open: Coordinated source publication, PyPI release and consumer deployment; no commit/tag/push/publish performed in preparation.
+- Risks/Assumptions: Wheel acceptance verifies isolated import provenance/version. The Java marker follows the package version but no Java replacement is required for this Python fix.
+
+### Update 2026-12-07 17:35
+- Decisions: Treat explicit model minCount=0 as optional in resource construction; keep required-property, maximum and supplied-value validation unchanged.
+- Implementation: Compare the minimum numerically before checking missing values. Added seven offline regressions with actual PropertyClass/Xsd_integer values, including inherited properties, clearing/deletion, collection mutation, maxCount=1 and invalid IRIs. All 24 selected cardinality, IRI alias and observable-set tests pass.
+- Open: Consumer disposable-fixture and local development acceptance through the supported editable-library updater; no version bump, publication or live service change here.
+- Risks/Assumptions: Integer-only test doubles missed truthy Xsd_integer(0). Two existing test_resource_default_roles tests fail independently because their connection fixture lacks in_transaction(); left outside this fix. No external repository was contacted.
+
 ### Update 2026-12-07 02:07
 - Decisions: Publish exact accepted oldaplib 1.2.10 artifacts after independent security review and real disposable-service expiry acceptance.
 - Implementation: Source and installed-wheel suites each pass 93 tests/9 subtests; consuming harvester passes all 50 API/Jena checks, including actual short-token renewal and no-replay writes across expiry. Poetry wheel/sdist published to PyPI and both downloaded hashes verified. Evidence: docs/release-1.2.10-results.json.

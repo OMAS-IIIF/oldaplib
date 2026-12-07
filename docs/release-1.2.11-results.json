@@ -1,0 +1,22 @@
+{
+  "verified_at": "2026-12-07T23:32:13.844958+01:00",
+  "version": "1.2.11",
+  "published": false,
+  "java_protocol_change": false,
+  "artifacts": {
+    "oldaplib-1.2.11-py3-none-any.whl": "e8f046608f32054f80a01d63e3abfdd66f183417e9901cce75e5212e17d8a906",
+    "oldaplib-1.2.11.tar.gz": "d4aff87dcdaf1221ac0ef0043857bc83957d3f5a0088fc0663323cbffe25c242"
+  },
+  "verification": {
+    "source_tests": 24,
+    "installed_wheel_tests": 24,
+    "poetry_check": true,
+    "poetry_build": true
+  },
+  "bundle": "/var/folders/7n/pqpppr3d5sg1x3fy9f3nb_kh0000gn/T/oldaplib-1.2.11-wheel-jecyldit",
+  "notes": [
+    "Installed-wheel acceptance uses an isolated --target directory, asserts import origin and version, and runs copied tests outside the checkout.",
+    "Two unrelated existing test_resource_default_roles fixture errors are documented in release notes; not included in passing acceptance.",
+    "No commit, push, publication or live service activation performed during this preparation."
+  ]
+}

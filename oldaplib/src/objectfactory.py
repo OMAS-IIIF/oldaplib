@@ -1199,8 +1199,10 @@ class ResourceInstance:
                 #
                 # Validate cardinalities
                 #
-                if prop.minCount:  # testing for MIN_COUNT conformance
-                    if prop.minCount > 0 and not self._values.get(prop_iri):
+                # Model cardinalities are Xsd_integer objects: zero is truthy,
+                # but an explicit zero minimum permits a missing property.
+                if prop.minCount is not None and prop.minCount > 0:
+                    if not self._values.get(prop_iri):
                         raise OldapErrorValue(f'{self.name}: Property {prop_iri} with MIN_COUNT={prop.minCount} is missing')
                     elif isinstance(self._values[prop_iri], ObservableSet) and len(self._values[prop_iri]) < 1:
                         raise OldapErrorValue(f'{self.name}: Property {prop_iri} with MIN_COUNT={prop.minCount} is missing')
