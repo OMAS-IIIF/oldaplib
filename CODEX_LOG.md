@@ -1,7 +1,7 @@
 ### Update 2026-12-08 16:58
 - Decisions: Publish the measured class-selection correction as patch 1.2.13 for coordinated API/Home acceptance; retain third-party dependencies and Java service behavior.
-- Implementation: Include the local helper correction, candidate/entailment/native scale regression tests and benchmark receipts; align Python/package/Java build version markers and supersede the original ACL diagnosis in release documentation. Poetry check/build and 77 exact-installed-wheel tests pass, including disposable Jena/Flask scale acceptance.
-- Open: PyPI publication/hash verification and coordinated Home deployment.
+- Implementation: Include the local helper correction, candidate/entailment/native scale regression tests and benchmark receipts; align Python/package/Java build version markers and supersede the original ACL diagnosis in release documentation. Poetry check/build and 77 exact-installed-wheel tests pass, including disposable Jena/Flask scale acceptance. Commit33cff63/tagv1.2.13 pushed; Poetry wheel/sdist published to PyPI with matching remote SHA-256 values.
+- Open: Coordinated API image/Home deployment and acceptance.
 - Risks/Assumptions: No installed environment, database or remote service changes; synthetic benchmark is not a Production timing prediction.
 
 ### Update 2026-12-08 16:48

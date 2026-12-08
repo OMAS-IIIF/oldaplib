@@ -26,3 +26,7 @@ Poetry check/build pass. The exact installed wheel passes all 77 selected
 unit/native tests from copied tests outside the checkout, including the
 1,200-candidate Jena/Flask fixture. Its query-helper bytes match the accepted
 source. Dependencies and `poetry.lock` are unchanged.
+
+Source commit `33cff63` and tag `v1.2.13` are pushed. Both Poetry-built artifacts
+are published on PyPI; their remote SHA-256 values match the accepted local
+wheel/sdist. Home activation is pending the coordinated API image release.

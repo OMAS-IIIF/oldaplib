@@ -1,8 +1,8 @@
 {
   "version": "1.2.13",
   "verified_at": "2026-12-08T16:59:28.203412+01:00",
-  "published": false,
-  "git_pushed": false,
+  "published": true,
+  "git_pushed": true,
   "java_protocol_change": false,
   "dependencies_changed": false,
   "artifacts": {
@@ -29,5 +29,9 @@
     "Installed wheel imported from private target; auxiliary copied fixture tests and source-only diagnostic harness used.",
     "Socket-free disposable Jena tests, no configured database or installed Python environment changes.",
     "Java build version marker only; installed Jena remains unchanged."
-  ]
+  ],
+  "pypi_hashes_verified": true,
+  "source_commit": "33cff6322f664d71a0e762951dbcddca142449c6",
+  "git_tag": "v1.2.13",
+  "published_at": "2026-12-08T17:00:32.138998+01:00"
 }
