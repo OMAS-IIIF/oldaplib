@@ -15,8 +15,8 @@ Class scope, unmodeled types, cycles and diamonds retain their behavior. See
 
 The patch changes no dependencies or Java service implementation. The Java build
 version marker follows the library package; installed Jena remains unchanged.
-API 1.2.13 consumes this release and is verified on Home. Production stays on
-API/library 1.2.11; no data/model/import/schedule change is part of publication.
+API 1.2.13 consumes this release and is verified on Home and Production.
+No data/model/import/schedule change is part of publication or promotion.
 
 Build, exact-wheel checks, package hashes and publication status are recorded in
 `release-1.2.13-results.json`. No installed native environment is modified by the
@@ -44,3 +44,20 @@ Three fresh browser contexts with images blocked equally show first results at
 461.8→486.0 ms (no meaningful improvement) and supplemental completion at
 1,517.3→794.7 ms. No content import, model update, schedule change or Production
 access occurred. [Coordinated deployment and rollback evidence](../../oldap-setup/docs/home-candidate-fix-20261208.md).
+
+Production promotion after Home acceptance reused the exact API/library 1.2.13
+index and frontend 0.1.63 image. API/Jena health and the final no-change plan pass;
+only API, identity and frontend changed. Five sibling container IDs and all timer
+state were retained. No content writes, imports or model changes occurred.
+
+The KIMnet filter completes in 1,711.6 ms and shows 971 objects and 1,144 media.
+All 971 distinct identifiers were checked across all 21 API pages against the
+original candidate set, with count 971 and 11 rows on the final page. Median API
+page time is 489.9 ms (maximum 613.0 ms). UI pages 1/2/21, ordinary archive paging,
+detail/back and mobile navigation pass. Overall counts remain 1,394 objects,
+15 events and 1,810 media.
+
+Three fresh anonymous browser contexts with images blocked equally measured
+first results 8,314.7→514.6 ms and completed supplements 8,315.4→1,583.9 ms.
+These exclude image delivery. Home was not changed by the Production rollout.
+[Production deployment and rollback evidence](../../oldap-setup/docs/production-candidate-fix-20261208.md).

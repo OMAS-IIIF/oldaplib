@@ -1,3 +1,9 @@
+### Update 2026-12-08 17:19
+- Decisions: Promote Home-accepted API/library 1.2.13 and frontend 0.1.63 to Production after explicit user acceptance; retain data/model/scheduler state.
+- Implementation: Exact images verified healthy; only API/identity/frontend replaced, five sibling IDs and timers unchanged, final no-op plan passed. KIMnet filter completes in 1.712 s; all 971 distinct objects/count verified across 21 API pages (median 489.9 ms), with 1,144 media. Archive navigation, detail/back and mobile checks pass. Production receipt linked from release documentation.
+- Open: None for this promotion; ordinary operational monitoring continues.
+- Risks/Assumptions: Three fresh contexts with images blocked show first rows 8.315→0.515 s, supplements 8.315→1.584 s; timings exclude image delivery. No imports, data writes, model changes or schedule changes; Home unchanged.
+
 ### Update 2026-12-08 17:11
 - Decisions: Record verified Home-only activation of the published class-selection correction; leave Production unchanged.
 - Implementation: API/library1.2.13 exact accepted index deployed; only API/identity changed, six sibling container IDs and timers retained, health and final no-op plan passed. Browser48-row pagination/mobile/detail-back/KIMnet checks passed. Read-only1,200-IRI request (5existing+1,195missing) correctly returns/counts5; median303.1ms. Coordinated receipt linked from release evidence.

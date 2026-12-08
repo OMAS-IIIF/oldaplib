@@ -72,7 +72,73 @@
       "workspace_receipt": "../../oldap-setup/docs/home-candidate-fix-20261208-results.json",
       "content_writes": false
     },
-    "production_changed": false
+    "production_changed": true,
+    "production": {
+      "verified": true,
+      "api": "1.2.13",
+      "library": "1.2.13",
+      "frontend": "0.1.63",
+      "accepted_home_images_reused": true,
+      "selected_images": {
+        "api": "lrosenth/oldap-api@sha256:0e0cf1db15a8dea2f440b48f64989133c39daa9c03dafbf8a710ec24bc8f5271",
+        "fasnacht": "lrosenth/fasnachts-page@sha256:59f8d5ac1f4dadea31b1f6a98d023ba52626286cc0fec36a52c9de4b265a4338"
+      },
+      "health": "ok; Jena reachable",
+      "changed_containers": [
+        "fasnachts-page",
+        "oldap-api",
+        "compose-oldap-jena-identity-1"
+      ],
+      "five_other_container_ids_unchanged": true,
+      "timers_unchanged": true,
+      "final_plan": "no changes",
+      "counts": {
+        "objects": 1394,
+        "events": 15,
+        "media": 1810
+      },
+      "kimnet": {
+        "objects": 971,
+        "media": 1144,
+        "events": 0,
+        "all_candidate_ids_matched": true,
+        "distinct_returned": 971,
+        "api_pages": 21,
+        "last_page_rows": 11,
+        "ui_pages_checked": [
+          1,
+          2,
+          21
+        ],
+        "filter_complete_ms": 1711.604792,
+        "page_median_ms": 489.85712499999863,
+        "page_max_ms": 612.9796249999999
+      },
+      "browser": "48-row paging, disjoint pages, detail/back, first/last numbered buttons and 320/390/1440px navigation passed; no JavaScript/content API errors",
+      "measurement": {
+        "scope": "Three fresh anonymous Production browser contexts before/after; images blocked identically; timings exclude image delivery.",
+        "before": {
+          "ready": 8314.69999999553,
+          "complete": 8315.39999999851,
+          "images": 1008
+        },
+        "after": {
+          "ready": 514.6000000014901,
+          "complete": 1583.9000000059605,
+          "images": 11
+        },
+        "counts_unchanged": true,
+        "tabs": [
+          "Alle 3219",
+          "Medien 1810",
+          "Gegenst\u00e4nde 1394",
+          "Anl\u00e4sse 15"
+        ],
+        "errors": []
+      },
+      "content_writes": false,
+      "workspace_receipt": "../../oldap-setup/docs/production-candidate-fix-20261208-results.json"
+    }
   },
   "notes": [
     "Installed wheel imported from private target; auxiliary copied fixture tests and source-only diagnostic harness used.",
