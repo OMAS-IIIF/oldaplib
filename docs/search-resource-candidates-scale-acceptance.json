@@ -1,0 +1,111 @@
+{
+  "scope": "Synthetic KIMnet UUID catalogue; owned socket-free Jena/TDB only",
+  "readable_candidates": 1200,
+  "unique_candidates": 1208,
+  "background_metadata_reifiers": 24000,
+  "projection": [
+    "travel:label",
+    "travel:sourceIdentity",
+    "travel:dating"
+  ],
+  "structured_dating_api": true,
+  "source_filter": "travel:externalSource == travel:Kimnet (IRI)",
+  "fixture_sha256": "2daef925220801941354f18386f0272aba04e5472aca7295cfc37e7937df1d36",
+  "source_revision": "working tree",
+  "source_sha256": "ce4e2bc43628886924b972624e1d607fe1b5088d44fb49e215126551ec0eb0b6",
+  "class_choices_sha256": "b0f501a20ca8fe1f2adf3738da3330adc936f0b1bc1b8ecd7fe60fa2f9eb078b",
+  "source": "/Users/rosenth/ProgDev/OLDAP/oldaplib/oldaplib/src/objectfactory.py",
+  "query_timeout_seconds": 30,
+  "measurements_ms": {
+    "first_page": [
+      295.3265000032843,
+      125.76329099829309,
+      109.06387500290293
+    ],
+    "count": [
+      130.59987500309944,
+      98.81741600111127,
+      95.53537500323728
+    ],
+    "second_page": [
+      108.79741700045997
+    ],
+    "last_page": [
+      111.63320800551446
+    ],
+    "after_last_page": [
+      106.9657920015743
+    ],
+    "empty_page": [
+      6.1083750042598695
+    ],
+    "empty_count": [
+      3.7082090057083406
+    ],
+    "denied_only": [
+      6.237124995095655
+    ],
+    "explicit_other_candidate": [
+      23.14595799543895
+    ],
+    "api_structured_dating_page": [
+      169.52987499826122
+    ],
+    "grant_revoked_page": [
+      108.73041699960595
+    ],
+    "grant_revoked_count": [
+      92.63254200050142
+    ],
+    "resource_membership_revoked_count": [
+      91.41258399904473
+    ],
+    "permission_lowered_count": [
+      95.3312920028111
+    ],
+    "three_revoked_page": [
+      105.28762500325684
+    ],
+    "reader_role_revoked_count": [
+      81.25775000371505
+    ],
+    "reader_role_revoked_page": [
+      91.36520899483003
+    ],
+    "all_reader_roles_revoked_count": [
+      59.37458300468279
+    ],
+    "all_reader_roles_revoked_page": [
+      58.84325000079116
+    ]
+  },
+  "completed_checks": [
+    "candidate intersection, class/graph exclusion, ACL controls, duplicates, multivalues, stable 48-row pages and counts",
+    "actual Flask candidate POST: second 48-row page with structured Dating hydration and count, real disposable Jena permissions",
+    "grant deletion, asserted resource-role deletion and permission downgrade immediately rechecked",
+    "reader role revocation retains independently authorized role, then denies all after final membership removal"
+  ],
+  "passed": true,
+  "timed_out": false,
+  "median_ms": {
+    "first_page": 125.76329099829309,
+    "count": 98.81741600111127,
+    "second_page": 108.79741700045997,
+    "last_page": 111.63320800551446,
+    "after_last_page": 106.9657920015743,
+    "empty_page": 6.1083750042598695,
+    "empty_count": 3.7082090057083406,
+    "denied_only": 6.237124995095655,
+    "explicit_other_candidate": 23.14595799543895,
+    "api_structured_dating_page": 169.52987499826122,
+    "grant_revoked_page": 108.73041699960595,
+    "grant_revoked_count": 92.63254200050142,
+    "resource_membership_revoked_count": 91.41258399904473,
+    "permission_lowered_count": 95.3312920028111,
+    "three_revoked_page": 105.28762500325684,
+    "reader_role_revoked_count": 81.25775000371505,
+    "reader_role_revoked_page": 91.36520899483003,
+    "all_reader_roles_revoked_count": 59.37458300468279,
+    "all_reader_roles_revoked_page": 58.84325000079116
+  }
+}

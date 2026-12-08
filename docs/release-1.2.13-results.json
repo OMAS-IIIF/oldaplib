@@ -1,0 +1,33 @@
+{
+  "version": "1.2.13",
+  "verified_at": "2026-12-08T16:59:28.203412+01:00",
+  "published": false,
+  "git_pushed": false,
+  "java_protocol_change": false,
+  "dependencies_changed": false,
+  "artifacts": {
+    "oldaplib-1.2.13-py3-none-any.whl": "e5dbd0a7857516601eba5cbaf4979ac2febbe0dc9b9a9cf4e82143f843f725ce",
+    "oldaplib-1.2.13.tar.gz": "c6d5a2379befd6ec01b3bd6f29767adb648996bc0f9c751ceeefbaf8697c9486"
+  },
+  "verification": {
+    "poetry_check": true,
+    "poetry_build": true,
+    "source_tests": 77,
+    "installed_wheel_tests": 77,
+    "installed_wheel_seconds": 14.8,
+    "installed_helper_matches_source": true,
+    "native_scale_receipt": "search-resource-candidates-scale-acceptance.json",
+    "private_wheel_scale_receipt": "/Users/rosenth/Library/Application Support/OLDAP/releases/20261208-lib-1.2.13/wheel-scale.json",
+    "tests_outside_checkout": true
+  },
+  "bundle": "/Users/rosenth/Library/Application Support/OLDAP/releases/20261208-lib-1.2.13",
+  "deployment": {
+    "home": "pending coordinated API1.2.13 rollout",
+    "production_changed": false
+  },
+  "notes": [
+    "Installed wheel imported from private target; auxiliary copied fixture tests and source-only diagnostic harness used.",
+    "Socket-free disposable Jena tests, no configured database or installed Python environment changes.",
+    "Java build version marker only; installed Jena remains unchanged."
+  ]
+}

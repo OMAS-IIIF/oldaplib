@@ -99,6 +99,35 @@ def test_outer_bound_archive_target_is_correlated_instead_of_invalid_values(data
     assert {str(row.type).rsplit('/', 1)[-1] for row in data.query(query)} == {'A'}
 
 
+def test_class_choices_deduplicate_cycles_and_keep_schema_and_instance_scope(data):
+    """Schema-first selection must keep the same instantiated class boundary."""
+    from oldaplib.src.helpers.jena_entailment import class_choices
+    data.parse(data=PREFIX + '''
+        demo:onto {
+            demo:D rdfs:subClassOf demo:A, demo:B .
+            demo:C rdfs:subClassOf demo:A .
+            demo:Unused rdfs:subClassOf demo:C .
+            demo:OutsideInstance rdfs:subClassOf demo:C .
+            demo:E rdfs:subClassOf demo:F .
+        }
+        shared:onto { demo:F rdfs:subClassOf demo:C . }
+        demo:data { demo:d a demo:D . demo:e a demo:E . demo:foreignTyped a demo:ForeignSub . }
+        demo:foreign {
+            demo:outside a demo:OutsideInstance .
+            demo:ForeignSub rdfs:subClassOf demo:C .
+        }
+    ''', format='trig')
+    def classes(target):
+        query = PREFIX + 'SELECT ?type FROM demo:onto FROM shared:onto FROM NAMED demo:data WHERE { '
+        query += class_choices('?type', target, 'demo:data') + ' }'
+        return [str(row.type).rsplit('/', 1)[-1] for row in data.query(query)]
+    rows = classes('demo:C')
+    assert set(rows) == {'A', 'B', 'C', 'D', 'E'}
+    assert len(rows) == len(set(rows))
+    assert classes('demo:Unused') == []
+    assert classes('demo:Missing') == []
+
+
 def property_rows(data, predicate='?predicate', *, modeled=False):
     """Execute the real property builder without RDF 1.2-only grant syntax."""
     pattern = property_pattern('demo', 'demo:item', predicate, '?value', alias='test',

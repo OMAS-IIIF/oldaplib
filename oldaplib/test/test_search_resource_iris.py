@@ -7,7 +7,7 @@ import pytest
 from oldaplib.src.dtypes.namespaceiri import NamespaceIRI
 from oldaplib.src.helpers.context import Context
 from oldaplib.src.helpers.oldaperror import OldapErrorValue
-from oldaplib.src.objectfactory import ResourceInstance, SortBy, normalize_search_resource_iris
+from oldaplib.src.objectfactory import CompOp, ResourceInstance, SearchFilter, SortBy, normalize_search_resource_iris
 from oldaplib.src.xsd.iri import Iri
 from oldaplib.src.xsd.xsd_qname import Xsd_QName
 
@@ -15,7 +15,8 @@ from oldaplib.src.xsd.xsd_qname import Xsd_QName
 @pytest.mark.parametrize('rdf12', [False, True])
 @pytest.mark.parametrize('count', [False, True])
 @pytest.mark.parametrize('candidates', [[], ['demo:first', 'https://example.org/second', 'demo:first']])
-def test_candidates_are_restricted_before_acl_count_and_page(rdf12, count, candidates):
+@pytest.mark.parametrize('source_filter', [False, True])
+def test_candidates_intersect_acl_before_count_and_page(rdf12, count, candidates, source_filter):
     context = Context(name='SEARCH_CANDIDATES_UNIT')
     context['demo'] = NamespaceIRI('https://example.org/demo/')
     reply = {'head': {'vars': ['numResult']}, 'results': {'bindings': [
@@ -26,6 +27,8 @@ def test_candidates_are_restricted_before_acl_count_and_page(rdf12, count, candi
                           query=Mock(return_value=reply))
     with patch('oldaplib.src.objectfactory.Project.read', return_value=SimpleNamespace(projectShortName='demo')):
         result = ResourceInstance.search(con, 'demo', resClass='demo:Record', resourceIris=candidates,
+                                        filter=[SearchFilter(Xsd_QName('demo:source'), CompOp.EQ, Iri('demo:Kimnet'))]
+                                        if source_filter else None,
                                         countOnly=count, limit=2, offset=3,
                                         includeProperties={Xsd_QName('demo:title')},
                                         sortBy=[SortBy(Xsd_QName('demo:title'))])
@@ -38,7 +41,12 @@ def test_candidates_are_restricted_before_acl_count_and_page(rdf12, count, candi
     assert '?res oldap:attachedToRole ?role' in query
     assert 'oldap:hasDataPermission ?DataPermission' in query
     assert 'FILTER(?permval >=' in query
-    assert ('rdf:reifies <<(' in query) == rdf12
+    if source_filter:
+        assert 'demo:source' in query and 'demo:Kimnet' in query
+    if rdf12:
+        assert 'rdf:reifies <<(' in query
+    else:
+        assert '<< ?res oldap:attachedToRole ?role >> oldap:hasDataPermission' in query
     if count:
         assert 'COUNT(DISTINCT ?res)' in query
         assert 'LIMIT' not in query and '?sort_0_raw' not in query
@@ -70,7 +78,14 @@ def test_candidate_only_search_is_valid_and_absent_restriction_keeps_broad_plan(
         restricted = con.query.call_args.args[0]
         assert ResourceInstance.search(con, 'demo', resClass='demo:Record') == []
         broad = con.query.call_args.args[0]
+        assert ResourceInstance.search(con, 'demo', resClass='demo:Record',
+                                       filter=[SearchFilter(Xsd_QName('demo:source'), CompOp.EQ,
+                                                            Iri('demo:Kimnet'))]) == []
+        relationship_only = con.query.call_args.args[0]
     assert 'VALUES ?res { demo:first }' in restricted
     assert 'oldap:hasDataPermission' in restricted
     assert 'VALUES ?res' not in broad
     assert 'BIND(SUBJECT(?accessTriple) AS ?res)' in broad
+    assert 'rdf:reifies <<(' in relationship_only
+    assert 'BIND(SUBJECT(?accessTriple) AS ?res)' not in relationship_only
+    assert '{ SELECT DISTINCT ?res WHERE' in relationship_only

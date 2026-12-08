@@ -39,10 +39,7 @@ frontend 0.1.62 images; API/Jena health and the 971-object/1,144-media KIMnet vi
 passed afterward. Five sibling container IDs and timer properties were retained;
 Home remains on 1.2.12. See the [rollout and rollback receipt](../../oldap-setup/docs/production-archive-paging-20261208-results.json).
 
-The likely bottleneck is the candidate-specific ACL plan in
-`objectfactory.py`: it selects a partially bound reified triple lookup instead
-of the existing independent grant-extraction subquery. This remains a code-based
-diagnosis pending a disposable large-candidate benchmark. Before re-release,
-reproduce with at least 1,000 candidates, evaluate reuse of the existing grant
-scan, and retain count/page, current-role and revocation acceptance. No fix or
-new package was produced during this rollback.
+The initial ACL-plan hypothesis was superseded by the local 1,200-candidate
+benchmark: repeated instantiated-class discovery was the bottleneck. The fix
+preserves ACL lookup and resolves schema descendants before instance-existence
+checks. See [1.2.13](release-1.2.13.md) for the correction and measured acceptance.

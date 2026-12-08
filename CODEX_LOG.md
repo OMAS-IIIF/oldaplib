@@ -1,3 +1,15 @@
+### Update 2026-12-08 16:58
+- Decisions: Publish the measured class-selection correction as patch 1.2.13 for coordinated API/Home acceptance; retain third-party dependencies and Java service behavior.
+- Implementation: Include the local helper correction, candidate/entailment/native scale regression tests and benchmark receipts; align Python/package/Java build version markers and supersede the original ACL diagnosis in release documentation. Poetry check/build and 77 exact-installed-wheel tests pass, including disposable Jena/Flask scale acceptance.
+- Open: PyPI publication/hash verification and coordinated Home deployment.
+- Risks/Assumptions: No installed environment, database or remote service changes; synthetic benchmark is not a Production timing prediction.
+
+### Update 2026-12-08 16:48
+- Decisions: Fix the measured class-selection bottleneck locally; preserve all ACL/source-filter logic and leave Home/Production unchanged.
+- Implementation: Resolve target/schema-descendant classes before indexed instance-existence checks instead of enumerating data types first. Added native 1,200-candidate KIMnet-style fixture with Dating, 24,000 metadata reifiers, source filter, current grants/roles and revocations, 48-row pages/counts and Flask structured-date expansion; added native/RDFLib class-scope/cycle/diamond regressions. Matched medians: page 10,255.8→125.8 ms, count 10,231.6→98.8 ms; API page 169.5 ms. 75 targeted unit/native regression tests and the two new native scale/class tests pass. Earlier ACL-plan experiments yielded no benefit and were fully removed.
+- Open: Publish a new release and repeat Home acceptance before any renewed Production promotion; no package/service/deployment changes in this task.
+- Risks/Assumptions: Synthetic isolated dataset, not a Production copy or browser benchmark; the 60-second Production timeout was not reproduced as an identical duration. Baseline covers three page/count samples; corrected native acceptance covers all authorization cases. Candidate calls still reauthorize independently, without a cross-call snapshot guarantee.
+
 ### Update 2026-12-08 16:17
 - Decisions: Reject the attempted Production promotion of Home-accepted 1.2.12 and restore the prior coordinated images.
 - Implementation: The 971-candidate KIMnet request exceeded the 60-second browser acceptance bound; guarded rollback restored API/library1.2.11 and frontend0.1.62. Host health, original images, five retained sibling containers, timers and KIMnet971objects/1144media verified; release receipt updated.

@@ -1,0 +1,41 @@
+{
+  "scope": "Synthetic KIMnet UUID catalogue; owned socket-free Jena/TDB only",
+  "readable_candidates": 1200,
+  "unique_candidates": 1208,
+  "background_metadata_reifiers": 24000,
+  "projection": [
+    "travel:label",
+    "travel:sourceIdentity",
+    "travel:dating"
+  ],
+  "structured_dating_api": true,
+  "source_filter": "travel:externalSource == travel:Kimnet (IRI)",
+  "fixture_sha256": "2daef925220801941354f18386f0272aba04e5472aca7295cfc37e7937df1d36",
+  "source_revision": "f2fca43",
+  "source_sha256": "ce4e2bc43628886924b972624e1d607fe1b5088d44fb49e215126551ec0eb0b6",
+  "class_choices_sha256": "0ae96a1687536d971efd4277aed003d8b5ddc59af143078b88fd9b1cfe90d851",
+  "source": "/tmp/oldap-candidate-baseline-objectfactory.py",
+  "query_timeout_seconds": 30,
+  "measurements_ms": {
+    "first_page": [
+      10378.2057500066,
+      10215.746000001673,
+      10255.8002079968
+    ],
+    "count": [
+      10168.475250000483,
+      10231.61987500498,
+      10247.14325000241
+    ]
+  },
+  "completed_checks": [
+    "first page and count only; not full acceptance"
+  ],
+  "passed": false,
+  "probe_complete": true,
+  "timed_out": false,
+  "median_ms": {
+    "first_page": 10255.8002079968,
+    "count": 10231.61987500498
+  }
+}

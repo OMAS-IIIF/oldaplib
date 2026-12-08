@@ -142,12 +142,13 @@ def property_pattern(graph, subject, predicate, value, *, alias,
 
 
 def class_choices(type_variable, target, data_graph):
-    """Resolve each instantiated class once, then join authorized resources to it.
+    """Resolve instantiated descendants of a target before joining resources.
 
-    Grouping the data graph's asserted types avoids both repeated walks per
-    instance and enumeration of thousands of unused external vocabulary classes.
-    The outer filter evaluates ancestry on that set. Equality retains classes with
-    no schema definition. All arguments are validated SPARQL terms.
+    Start with the requested class and its schema descendants, then retain only
+    classes instantiated in the selected data graph. Enumerating all instance
+    types first makes ARQ repeatedly scan large candidate/date datasets. The
+    explicit target branch retains direct types without a schema definition;
+    DISTINCT collapses diamonds and cycles. All arguments are validated terms.
 
     For an outer-bound target variable (archive policy lists), retain a correlated
     test: an independent subquery cannot inherit that outer binding. Root ACL
@@ -156,9 +157,10 @@ def class_choices(type_variable, target, data_graph):
     condition = f'{type_variable} = {target} || EXISTS {{ {type_variable} {CLASS_PATH} {target} }}'
     if target.startswith('?'):
         return f'FILTER ({condition})'
-    return f'''{{ SELECT {type_variable} WHERE {{
-        {{ SELECT DISTINCT {type_variable} WHERE {{
+    return f'''{{ SELECT DISTINCT {type_variable} WHERE {{
+        {{ VALUES {type_variable} {{ {target} }} }}
+        UNION {{ {type_variable} {CLASS_PATH} {target} . }}
+        FILTER EXISTS {{
             GRAPH {data_graph} {{ ?entailmentClassMember a {type_variable} . }}
-        }} }}
-        FILTER ({condition})
+        }}
     }} }}'''
