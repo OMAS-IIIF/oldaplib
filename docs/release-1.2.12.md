@@ -29,4 +29,4 @@ sdist are published on PyPI; remote SHA-256 values match the accepted local
 artifacts. Home activation is verified: API healthy, Jena ready, and archive browser checks
 passed. Only API/identity/frontend containers changed; Java Jena1.2.9 and Redis
 remained running. No data/model/import/schedule changes were made. See the
-[coordinated Home receipt](../../oldap-setup/docs/home-archive-paging-20261208.json).
+[coordinated Home receipt](../../oldap-setup/docs/home-archive-paging-20261208-results.json).
