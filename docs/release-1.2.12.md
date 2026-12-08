@@ -23,3 +23,7 @@ The coordinated API release consumes 1.2.12; tools and harvesters need no update
 for this additive search argument. Home deployment is coordinated separately;
 Production remains unchanged. Publication hashes and source identity are in
 `release-1.2.12-results.json`.
+
+Source commit `5b010d9` and tag `v1.2.12` are pushed. Poetry-built wheel and
+sdist are published on PyPI; remote SHA-256 values match the accepted local
+artifacts. Home activation remains the coordinated deployment task.

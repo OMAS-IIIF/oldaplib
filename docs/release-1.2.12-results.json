@@ -1,7 +1,7 @@
 {
   "verified_at": "2026-12-08T12:33:44.554324+01:00",
   "version": "1.2.12",
-  "published": false,
+  "published": true,
   "java_protocol_change": false,
   "artifacts": {
     "oldaplib-1.2.12-py3-none-any.whl": "62d3e990ad0373938bb33a53cf61d966aebb69b2f0c72ceb6f843904d4a53d16",
@@ -22,5 +22,9 @@
     "Native API environment and all installed services untouched by packaging.",
     "Dependencies unchanged; Java build version marker only.",
     "Production unchanged; Home activation is coordinated separately."
-  ]
+  ],
+  "git_pushed": true,
+  "source_commit": "5b010d9",
+  "git_tag": "v1.2.12",
+  "pypi_hashes_verified": true
 }

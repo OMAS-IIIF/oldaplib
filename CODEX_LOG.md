@@ -1,3 +1,9 @@
+### Update 2026-12-08 12:34
+- Decisions: Publish the accepted1.2.12 artifacts for coordinated Home deployment; keep Production unchanged.
+- Implementation: Source5b010d9 and tagv1.2.12 pushed; Poetry wheel/sdist published to PyPI and both remote SHA-256 values match. Final wheel39tests+8subtests pass from isolated installation; publication receipt recorded.
+- Open: Parent coordinates API1.2.12 dependency lock/images and Home activation.
+- Risks/Assumptions: No installed environment or service changed. Java implementation and third-party dependencies unchanged; tag remains at the release source commit.
+
 ### Update 2026-12-08 12:33
 - Decisions: Release candidate-restricted search as patch1.2.12 for the coordinated Home-only archive rollout.
 - Implementation: Package/runtime/Java build markers aligned; dependencies unchanged.39 isolated tests plus8subtests pass from source and the exact installed wheel; Poetry check/build pass. Release contract and acceptance documented.
