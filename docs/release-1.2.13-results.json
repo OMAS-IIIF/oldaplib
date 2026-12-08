@@ -22,7 +22,56 @@
   },
   "bundle": "/Users/rosenth/Library/Application Support/OLDAP/releases/20261208-lib-1.2.13",
   "deployment": {
-    "home": "pending coordinated API1.2.13 rollout",
+    "home": {
+      "verified": true,
+      "api": "1.2.13",
+      "library": "1.2.13",
+      "frontend": "0.1.63 unchanged",
+      "selected_api_index": "lrosenth/oldap-api@sha256:0e0cf1db15a8dea2f440b48f64989133c39daa9c03dafbf8a710ec24bc8f5271",
+      "health": "ok; Jena reachable",
+      "changed_containers": [
+        "oldap-api",
+        "compose-oldap-jena-identity-1"
+      ],
+      "six_other_container_ids_unchanged": true,
+      "timers_unchanged": true,
+      "final_plan": "no changes",
+      "browser": "48-row pages, mobile320/390px, detail/back and source filter passed; counts427objects/15events/673media unchanged, Kimnet5objects/7media",
+      "read_only_large_candidates": {
+        "candidateCount": 1200,
+        "matchingRows": 5,
+        "correctCount": true,
+        "pageTimingsMs": [
+          303.11791700000003,
+          271.13579100000015,
+          392.40650000000005
+        ],
+        "scope": "Home anonymous read-only query; five existing Kimnet candidates plus synthetic nonexistent IRIs; no inserted records"
+      },
+      "measurement": {
+        "scope": "Three fresh anonymous Home browser contexts before/after; images blocked identically, not image delivery time.",
+        "before": {
+          "ready": 461.79999999701977,
+          "complete": 1517.2999999970198,
+          "images": 8
+        },
+        "after": {
+          "ready": 486,
+          "complete": 794.6999999955297,
+          "images": 8
+        },
+        "counts_unchanged": true,
+        "tabs": [
+          "Alle 1115",
+          "Medien 673",
+          "Gegenst\u00e4nde 427",
+          "Anl\u00e4sse 15"
+        ],
+        "errors": []
+      },
+      "workspace_receipt": "../../oldap-setup/docs/home-candidate-fix-20261208-results.json",
+      "content_writes": false
+    },
     "production_changed": false
   },
   "notes": [

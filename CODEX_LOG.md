@@ -1,3 +1,9 @@
+### Update 2026-12-08 17:11
+- Decisions: Record verified Home-only activation of the published class-selection correction; leave Production unchanged.
+- Implementation: API/library1.2.13 exact accepted index deployed; only API/identity changed, six sibling container IDs and timers retained, health and final no-op plan passed. Browser48-row pagination/mobile/detail-back/KIMnet checks passed. Read-only1,200-IRI request (5existing+1,195missing) correctly returns/counts5; median303.1ms. Coordinated receipt linked from release evidence.
+- Open: User Home review; any Production promotion requires a separate request.
+- Risks/Assumptions: Home has5KIMnetobjects/7media, not1,200 stored candidates; scale/permissions verified separately on disposable Jena. Images-blocked browser first results461.8→486ms show noise, supplements1,517.3→794.7ms. No content/model/import/schedule or native-service change.
+
 ### Update 2026-12-08 16:58
 - Decisions: Publish the measured class-selection correction as patch 1.2.13 for coordinated API/Home acceptance; retain third-party dependencies and Java service behavior.
 - Implementation: Include the local helper correction, candidate/entailment/native scale regression tests and benchmark receipts; align Python/package/Java build version markers and supersede the original ACL diagnosis in release documentation. Poetry check/build and 77 exact-installed-wheel tests pass, including disposable Jena/Flask scale acceptance. Commit33cff63/tagv1.2.13 pushed; Poetry wheel/sdist published to PyPI with matching remote SHA-256 values.
