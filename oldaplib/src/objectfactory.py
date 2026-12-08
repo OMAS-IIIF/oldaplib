@@ -142,6 +142,44 @@ class LogicOp(Enum):
     _RIGHT = ")"
 
 
+MAX_SEARCH_RESOURCE_IRIS = 10_000
+
+
+def normalize_search_resource_iris(values: list[Iri | str]) -> list[Iri]:
+    """Validate and deduplicate an explicit search candidate set.
+
+    An empty list deliberately matches no resources. Candidates only narrow a
+    search; ordinary class, permission and filter checks still apply. The bound
+    applies before deduplication so repeated values cannot bypass request limits.
+
+    Args:
+        values: At most 10,000 resource IRIs or qualified names.
+
+    Returns:
+        Validated IRIs in first-occurrence order.
+
+    Raises:
+        OldapErrorValue: The input is not a bounded list of valid identifiers.
+    """
+    if not isinstance(values, list) or len(values) > MAX_SEARCH_RESOURCE_IRIS:
+        raise OldapErrorValue(f'resourceIris must be a list of at most {MAX_SEARCH_RESOURCE_IRIS} IRIs.')
+    result: list[Iri] = []
+    seen: set[str] = set()
+    for value in values:
+        if not isinstance(value, (Iri, str)) or not str(value):
+            raise OldapErrorValue('resourceIris entries must be non-empty IRIs.')
+        # Revalidate Iri instances too: callers may have constructed them without
+        # validation. Never interpolate unchecked input into the VALUES clause.
+        lexical = str(value)
+        if any(ord(char) <= 0x20 or char in '<>"{}|^`\\' for char in lexical):
+            raise OldapErrorValue('resourceIris entries must be safe RDF identifiers without whitespace.')
+        iri = Iri(lexical, validate=True)
+        if str(iri) not in seen:
+            result.append(iri)
+            seen.add(str(iri))
+    return result
+
+
 @dataclass(frozen=True)
 class SearchFilter:
     """
@@ -2660,7 +2698,8 @@ class ResourceInstance:
                limit: int = 100,
                offset: int = 0,
                indent: int = 0, indent_inc: int = 4,
-               annotationFilter: "list[AnnotationFilter] | None" = None, includeAnnotations: bool = False) -> int | list[dict[str, Any]]:
+               annotationFilter: "list[AnnotationFilter] | None" = None, includeAnnotations: bool = False,
+               resourceIris: list[Iri | str] | None = None) -> int | list[dict[str, Any]]:
         """
         Search project resources by class, direct properties, linked-resource
         properties, full-text filters, and hierarchical-list filters.
@@ -2677,6 +2716,10 @@ class ResourceInstance:
         hydrates complete groups only for the selected page, with additional reads.
         Ordinary searches keep their existing query and response contract.
 
+        `resourceIris` optionally narrows root candidates to at most 10,000 IRIs
+        before permission checks, filtering, counting, sorting and paging. It
+        never grants access. An empty list returns no matches; None is unrestricted.
+
         Returns:
             The number of distinct root resources when `countOnly` is true;
             otherwise a list of result dictionaries for the selected root
@@ -2688,7 +2731,9 @@ class ResourceInstance:
         # retain GraphDB's query dialect and inferred default graph.
         rdf12 = getattr(con, '_resource_search_rdf12', False) is True
 
-        if not resClass and not filter and not ftfilter and not hlfilter:
+        resource_iris = (normalize_search_resource_iris(resourceIris)
+                         if resourceIris is not None else None)
+        if not resClass and not filter and not ftfilter and not hlfilter and resource_iris is None:
             raise OldapErrorValue('Search without filters requires resClass.')
 
         if not isinstance(project, Project):
@@ -2816,7 +2861,7 @@ class ResourceInstance:
 
         def append_access_patterns(parts: list[str], level: int, resclass_var: str) -> None:
             """Require current role membership and a matching readable grant."""
-            if rdf12 and not ftfilter and relationship_candidate is None:
+            if rdf12 and not ftfilter and relationship_candidate is None and resource_iris is None:
                 # Broad metadata searches should read each grant once. Matching
                 # a partially bound triple term repeats grant scans in ARQ.
                 # The isolated subquery lets us extract its resource/role first;
@@ -3114,6 +3159,9 @@ class ResourceInstance:
             # independent class scan for each child in a large result set.
             if rdf12 and _resClass:
                 parts.append('\n' + class_choices(resclass_var, _resClass.toRdf, f'{graph}:data'))
+            if resource_iris is not None:
+                values = ' '.join(iri.toRdf for iri in resource_iris)
+                parts.append(f'\n{blank:{level * indent_inc}}VALUES ?res {{ {values} }}')
             append_relationship_candidates(parts, level)
             # Let the text index supply candidates before checking root access.
             # Otherwise ARQ repeats text lookups for already-bound resources.

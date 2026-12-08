@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08",
+  "scope": "Owned disposable Jena TDB subprocess; no sockets or configured database access",
+  "runtime": "OpenJDK 27.0.1.1",
+  "fuseki": "6.3.0",
+  "fuseki_sha256": "67f8b4f6ee0013ee46a8d8cc1a056513ecbb624aee545113f45538c7c1aacc96",
+  "command": "PYTHONPATH=../oldaplib:../oldap-api OLDAP_TEST_FUSEKI_JAR=<reviewed-fuseki-6.3.0.jar> OLDAP_TEST_JAVA_HOME=<local-jdk> ../oldap-api/.venv/bin/python -m pytest ../oldaplib/oldaplib/test/test_search_resource_iris_native.py -q",
+  "tests_passed": 2,
+  "seconds": 5.34,
+  "cases": [
+    "readable candidates preserved",
+    "orphan permission grant cannot authorize hidden resource",
+    "role granted to another reader cannot authorize resource",
+    "other graph excluded",
+    "missing identifiers excluded",
+    "class restriction excludes other resource classes",
+    "duplicate candidate and multivalued projection yield one resource",
+    "stable sort and second page preserve projected values",
+    "count ignores limit and offset",
+    "empty candidates match nothing for page and count",
+    "resource permission revocation rechecked",
+    "reader role revocation rechecked",
+    "actual Flask POST route forwards candidates and retains Jena permissions",
+    "classless candidate-only search preserves authorization"
+  ],
+  "teardown": "Fixture closed both owned Java processes after tests; temporary TDB paths remain under pytest-managed temporary storage",
+  "limitations": "No concurrent write/read snapshot guarantee; no native or remote database mutation; actual service HTTP transport not exercised (Flask test client uses real disposable Jena query connection)"
+}

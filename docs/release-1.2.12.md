@@ -1,0 +1,25 @@
+# oldaplib 1.2.12
+
+Adds optional `resourceIris` candidate restriction to structured resource search.
+The bounded, validated list narrows candidates before ordinary permissions,
+filtering, counting, sorting and resource-level paging. Empty lists match no
+resources; the explicit restriction never grants access. This supports the
+paged archive overview without embedding application-specific query semantics
+in the API or frontend. See [candidate contract](search_resource_candidates.md).
+
+Verification: 39 selected isolated tests plus eight subtests pass from source and
+the exact installed wheel, including validation/injection controls, candidate
+query placement, existing Jena bulk/permission behavior and optional cardinality.
+The earlier two disposable Jena/Flask acceptance cases cover real ACLs,
+multivalued pages, counts, empty candidates and revocation; their receipt is
+[retained here](search-resource-candidates-acceptance.json). Poetry check/build pass.
+Installed-wheel checks use a private target directory and copied tests outside
+the checkout; no active native Python environment was modified.
+
+Third-party dependencies and lock resolution are unchanged. Only the Python
+library behavior changes. The Java build version marker follows the package
+version; no Java service implementation or installed Jena artifact changes.
+The coordinated API release consumes 1.2.12; tools and harvesters need no update
+for this additive search argument. Home deployment is coordinated separately;
+Production remains unchanged. Publication hashes and source identity are in
+`release-1.2.12-results.json`.

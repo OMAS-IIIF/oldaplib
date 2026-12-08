@@ -1,3 +1,27 @@
+### Update 2026-12-08 12:33
+- Decisions: Release candidate-restricted search as patch1.2.12 for the coordinated Home-only archive rollout.
+- Implementation: Package/runtime/Java build markers aligned; dependencies unchanged.39 isolated tests plus8subtests pass from source and the exact installed wheel; Poetry check/build pass. Release contract and acceptance documented.
+- Open: Commit/tag/push and PyPI publication, then coordinated API/Home activation.
+- Risks/Assumptions: Java implementation unchanged; no installed Java or Python environment modified. Production unchanged. Earlier disposable ACL acceptance retained separately.
+
+### Update 2026-12-08 12:05
+- Decisions: Activate the coordinated archive paging changes only in the native local development environment.
+- Implementation: Documented API-only make restart loads checkout API and existing editable sibling library; Jena/Redis/media retained. Frontend integration uses candidate paging with current permission checks; matched local browser and disposable Jena acceptance recorded in ../FasnachtsPage/docs/archive-overview-paging.md.
+- Open: User local visual acceptance; no Home/Production rollout or package publication authorized in this task.
+- Risks/Assumptions: No dependency installation, configured-data mutation or full service updater. Cross-request offset paging is not a snapshot transaction.
+
+### Update 2026-12-08 11:58
+- Decisions: Verify candidate restriction against real disposable Jena, not query text alone.
+- Implementation: Two socket-free Jena 6.3.0 tests pass for library and Flask route: mixed ACL/foreign/wrong-class/missing candidates, multivalued distinct pages, counts, empty sets, resource-grant and reader-role revocation. Receipt: ../oldaplib/docs/search-resource-candidates-acceptance.json.
+- Open: Frontend integration and local performance comparison remain coordinated work.
+- Risks/Assumptions: Owned temporary TDB only; Java subprocesses exited. Actual runtime is available OpenJDK 27.0.1.1. No native/Home/Production services or data changed; cross-request snapshot consistency is not promised.
+
+### Update 2026-12-08 11:53
+- Decisions: Add a generic explicit candidate restriction for two-stage paged searches without weakening authorization.
+- Implementation: ResourceInstance.search accepts resourceIris (maximum 10,000); validation rejects unsafe identifiers, preserves empty match-none and deduplicates. VALUES precedes ACL/filter/count/sort/page; restricted Jena queries retain direct asserted grant checks. 22 isolated candidate tests and 10 related bulk/permission tests pass.
+- Open: Coordinated frontend paging and disposable service acceptance; see docs/search_resource_candidates.md.
+- Risks/Assumptions: Source-only local change; no service restart, package/version change, release, Home or Production mutation. Candidate snapshots are reauthorized per read, not shared transactional snapshots.
+
 ### Update 2026-12-08 00:41
 - Decisions: Record the authorized Production promotion of the already accepted release without changing package versions or release artifacts.
 - Implementation: Recorded library 1.2.11 in the accepted Production API/tools/harvester images; API health and the minimum-only model change passed backup, full readback and empty replay. Coordinated evidence: ../oldap-setup/docs/production-kimnet-deployment-20261208.json.

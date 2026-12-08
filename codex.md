@@ -1,5 +1,9 @@
 # OLDAPlib Project Context
 
+- Patch1.2.12 preparation (2026-12-08): packages the generic candidate-search contract for coordinated API/archive deployment to Home. Source and installed-wheel acceptance pass; release evidence is in `docs/release-1.2.12.md`. Dependencies and Java implementation remain unchanged; Production stays1.2.11.
+
+- Local candidate-restricted search (2026-12-08): optional `resourceIris` narrows root candidates before existing ACL/filter/count/sort/page logic; empty means no matches, maximum 10,000. Coordinated API/library checkouts activated locally through the API-only restart; not released to Home/Production. See `docs/search_resource_candidates.md`.
+
 - Published release 1.2.11, active on Home and Production: resource-construction fix permits omitted properties with explicit `Xsd_integer(0)` minimum cardinality; model wrappers remain truthy. Actual PropertyClass regressions cover direct/inherited omission and unchanged required/max/value validation (`oldaplib/test/test_resource_optional_cardinality.py`). Source and wheel acceptance are recorded in `docs/release-1.2.11.md`; PyPI artifact hashes and both activations are verified; Production retains Java 1.2.9. Its minimum-only model update passed backup/readback/zero replay; see `../oldap-setup/docs/production-kimnet-deployment-20261208.json`. Metadata reconciliation is separate.
 
 - Published Python transport 1.2.10 adds opt-in Jena `credential_provider` renewal for long-running credential-backed clients. Every renewal re-proves the password and identical identity/authVersion/grants; token-only callers cannot renew and mutations are never replayed. See docs/migration/jena-credential-renewal.md. Java protocol/runtime changes are not required.

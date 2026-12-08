@@ -1,0 +1,26 @@
+{
+  "verified_at": "2026-12-08T12:33:44.554324+01:00",
+  "version": "1.2.12",
+  "published": false,
+  "java_protocol_change": false,
+  "artifacts": {
+    "oldaplib-1.2.12-py3-none-any.whl": "62d3e990ad0373938bb33a53cf61d966aebb69b2f0c72ceb6f843904d4a53d16",
+    "oldaplib-1.2.12.tar.gz": "4fd141d61cc970c37120ba00668549dbacd84f50219ab1727902a42a4860590e"
+  },
+  "verification": {
+    "source_tests": 39,
+    "source_subtests": 8,
+    "installed_wheel_tests": 39,
+    "installed_wheel_subtests": 8,
+    "poetry_check": true,
+    "poetry_build": true,
+    "prior_disposable_jena_cases": 2
+  },
+  "bundle": "/Users/rosenth/Library/Application Support/OLDAP/releases/20261208-oldaplib-1.2.12",
+  "notes": [
+    "Installed wheel imported from a private target directory; copied tests run outside checkout.",
+    "Native API environment and all installed services untouched by packaging.",
+    "Dependencies unchanged; Java build version marker only.",
+    "Production unchanged; Home activation is coordinated separately."
+  ]
+}
