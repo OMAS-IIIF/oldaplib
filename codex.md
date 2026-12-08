@@ -1,6 +1,6 @@
 # OLDAPlib Project Context
 
-- Published patch1.2.12 (2026-12-08): packages the generic candidate-search contract for coordinated API/archive deployment to Home. Source/tag pushed and PyPI hashes verified; source and installed-wheel acceptance pass; release evidence is in `docs/release-1.2.12.md`. Dependencies and Java implementation remain unchanged; Production stays1.2.11.
+- Published patch1.2.12 (2026-12-08): packages the generic candidate-search contract for coordinated API/archive deployment to Home. Source/tag pushed and PyPI hashes verified; source and installed-wheel acceptance pass; release evidence is in `docs/release-1.2.12.md`. Home API/library1.2.12 and frontend0.1.63 are active and verified; Java Jena1.2.9/Redis retained. Dependencies and Java implementation remain unchanged; Production stays1.2.11.
 
 - Local candidate-restricted search (2026-12-08): optional `resourceIris` narrows root candidates before existing ACL/filter/count/sort/page logic; empty means no matches, maximum 10,000. Coordinated API/library checkouts activated locally through the API-only restart; not released to Home/Production. See `docs/search_resource_candidates.md`.
 

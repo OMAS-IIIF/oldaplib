@@ -26,5 +26,20 @@
   "git_pushed": true,
   "source_commit": "5b010d9",
   "git_tag": "v1.2.12",
-  "pypi_hashes_verified": true
+  "pypi_hashes_verified": true,
+  "deployment": {
+    "home": {
+      "verified": true,
+      "api": "1.2.12",
+      "library": "1.2.12",
+      "frontend": "0.1.63",
+      "jena": "1.2.9 unchanged",
+      "redis": "unchanged",
+      "health": "ok",
+      "workspace_receipt": "../../oldap-setup/docs/home-archive-paging-20261208.json",
+      "data_model_import_schedule_changes": false
+    },
+    "production_changed": false,
+    "production_library": "1.2.11"
+  }
 }

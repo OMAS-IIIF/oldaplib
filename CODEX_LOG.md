@@ -1,3 +1,9 @@
+### Update 2026-12-08 12:44
+- Decisions: Record the verified Home-only activation of API/library1.2.12 and frontend0.1.63.
+- Implementation: Host version/health/Jena readiness and public archive browser checks pass. Coordinated deployment receipt linked from release evidence; only API/identity/frontend containers changed.
+- Open: User Home acceptance; Production rollout remains a separate authorization.
+- Risks/Assumptions: Java Jena1.2.9 and Redis unchanged; no data/model/import/schedule changes. Production API/library remain1.2.11.
+
 ### Update 2026-12-08 12:34
 - Decisions: Publish the accepted1.2.12 artifacts for coordinated Home deployment; keep Production unchanged.
 - Implementation: Source5b010d9 and tagv1.2.12 pushed; Poetry wheel/sdist published to PyPI and both remote SHA-256 values match. Final wheel39tests+8subtests pass from isolated installation; publication receipt recorded.

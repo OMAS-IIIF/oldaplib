@@ -20,10 +20,13 @@ Third-party dependencies and lock resolution are unchanged. Only the Python
 library behavior changes. The Java build version marker follows the package
 version; no Java service implementation or installed Jena artifact changes.
 The coordinated API release consumes 1.2.12; tools and harvesters need no update
-for this additive search argument. Home deployment is coordinated separately;
-Production remains unchanged. Publication hashes and source identity are in
+for this additive search argument. Home now runs API/library1.2.12 with frontend0.1.63;
+Production remains on API/library1.2.11. Publication hashes and source identity are in
 `release-1.2.12-results.json`.
 
 Source commit `5b010d9` and tag `v1.2.12` are pushed. Poetry-built wheel and
 sdist are published on PyPI; remote SHA-256 values match the accepted local
-artifacts. Home activation remains the coordinated deployment task.
+artifacts. Home activation is verified: API healthy, Jena ready, and archive browser checks
+passed. Only API/identity/frontend containers changed; Java Jena1.2.9 and Redis
+remained running. No data/model/import/schedule changes were made. See the
+[coordinated Home receipt](../../oldap-setup/docs/home-archive-paging-20261208.json).
