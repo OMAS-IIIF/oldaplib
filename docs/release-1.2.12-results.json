@@ -21,7 +21,7 @@
     "Installed wheel imported from a private target directory; copied tests run outside checkout.",
     "Native API environment and all installed services untouched by packaging.",
     "Dependencies unchanged; Java build version marker only.",
-    "Production unchanged; Home activation is coordinated separately."
+    "Home activation is verified; attempted Production promotion was rolled back after candidate-search acceptance failed."
   ],
   "git_pushed": true,
   "source_commit": "5b010d9",
@@ -39,7 +39,23 @@
       "workspace_receipt": "../../oldap-setup/docs/home-archive-paging-20261208-results.json",
       "data_model_import_schedule_changes": false
     },
-    "production_changed": false,
-    "production_library": "1.2.11"
+    "production_changed": true,
+    "production_library": "1.2.11",
+    "production_attempt": {
+      "date": "2026-12-08",
+      "status": "rolled_back",
+      "accepted": false,
+      "reason": "KIMnet candidate-restricted ArchiveObject search remained loading beyond the 60-second browser acceptance bound for 971 candidates; Home has only 5.",
+      "api": "1.2.11",
+      "library": "1.2.11",
+      "frontend": "0.1.62",
+      "rollback_verified": true,
+      "original_image_references_and_ids_restored": true,
+      "five_sibling_container_ids_unchanged": true,
+      "timers_unchanged": true,
+      "content_writes": false,
+      "workspace_receipt": "../../oldap-setup/docs/production-archive-paging-20261208-results.json",
+      "follow_up": "Reproduce locally with at least 1,000 candidates and verify ACL query planning before another coordinated release."
+    }
   }
 }

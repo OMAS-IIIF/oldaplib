@@ -1,3 +1,9 @@
+### Update 2026-12-08 16:17
+- Decisions: Reject the attempted Production promotion of Home-accepted 1.2.12 and restore the prior coordinated images.
+- Implementation: The 971-candidate KIMnet request exceeded the 60-second browser acceptance bound; guarded rollback restored API/library1.2.11 and frontend0.1.62. Host health, original images, five retained sibling containers, timers and KIMnet971objects/1144media verified; release receipt updated.
+- Open: Reproduce locally with at least1,000 candidates; benchmark the existing grant-extraction ACL plan and preserve count/page/current-role/revocation semantics before re-release.
+- Risks/Assumptions: Partial reified-triple grant lookup is the likely bottleneck, not yet benchmark-proven. Home remains1.2.12; no package/code/data/model/import/schedule changes in this attempt.
+
 ### Update 2026-12-08 12:44
 - Decisions: Record the verified Home-only activation of API/library1.2.12 and frontend0.1.63.
 - Implementation: Host version/health/Jena readiness and public archive browser checks pass. Coordinated deployment receipt linked from release evidence; only API/identity/frontend containers changed.
