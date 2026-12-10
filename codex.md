@@ -1,6 +1,6 @@
 # OLDAPlib Project Context
 
-- Local source addition: ArchivePublication.catalogue_image conserves library-image identity and read access through a class change and archive-unit attachment. See docs/archive_publication.md.
+- Published oldaplib 1.2.14: ArchivePublication.catalogue_image conserves library-image identity and read access through a class change and archive-unit attachment. See docs/archive_publication.md.
 
 - Published patch 1.2.13 packages the class-selection correction with 77 exact-installed-wheel tests, including disposable 1,200-candidate authorization/structured-date acceptance. PyPI wheel/sdist hashes are verified; API/library 1.2.13 are verified on Home and Production; coordinated activation is tracked in `docs/release-1.2.13-results.json`; Production KIMnet acceptance now covers all 971 distinct objects across 21 pages.
 

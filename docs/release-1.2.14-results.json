@@ -1,0 +1,23 @@
+{
+  "version": "1.2.14",
+  "sourceCommit": "897dd28",
+  "tag": "v1.2.14",
+  "published": true,
+  "registry": "https://pypi.org/project/oldaplib/1.2.14/",
+  "artifacts": {
+    "oldaplib-1.2.14-py3-none-any.whl": "c4fb79e75974472d5455e181ed133412e25c052bf17244435798db6cf210193e",
+    "oldaplib-1.2.14.tar.gz": "480bd6178355be8541e9b5ff4dab80faa7b124c83299fbc09b1bab89a7ef2db6"
+  },
+  "verification": {
+    "poetryCheckLock": true,
+    "wheelAndSdistBuilt": true,
+    "publicHashesMatch": true,
+    "isolatedPublicWheelInstall": true,
+    "publicWheelTestsPassed": 63,
+    "modules": [
+      "test_archive_publication",
+      "test_archive_publication_link",
+      "test_archive_domain"
+    ]
+  }
+}

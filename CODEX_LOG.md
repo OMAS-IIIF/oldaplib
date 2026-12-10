@@ -1,7 +1,8 @@
 ### Update 2026-12-11 00:10
 - Decisions: Release in-place library image cataloguing as patch 1.2.14.
 - Implementation: Bump package and Java build version markers. Package the verified image class transition with its ACL, publication and legacy-data handling.
-- Open: Verify the published distributions against the accepted artifacts.
+- Verification: Public wheel and sdist hashes match the accepted build. All 63 archive tests passed on a fresh PyPI installation.
+- Open: None for package publication.
 - Risks/Assumptions: API consumers must use the matching catalogue endpoint. Deployment is separate.
 
 ### Update 2026-12-10 17:37
