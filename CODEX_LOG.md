@@ -1,3 +1,9 @@
+### Update 2026-12-11 00:10
+- Decisions: Release in-place library image cataloguing as patch 1.2.14.
+- Implementation: Bump package and Java build version markers. Package the verified image class transition with its ACL, publication and legacy-data handling.
+- Open: Verify the published distributions against the accepted artifacts.
+- Risks/Assumptions: API consumers must use the matching catalogue endpoint. Deployment is separate.
+
 ### Update 2026-12-10 17:37
 - Decisions: Preserve image identity and previous public read level during library-to-archive cataloguing.
 - Implementation: Compose the validated class transform, archive-unit attachment, and publication review/apply in one writer transaction. Check the source revision, model ranges, image identity and authorization. Repair an unambiguous legacy access mode within that transaction.
