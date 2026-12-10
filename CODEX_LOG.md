@@ -1,3 +1,9 @@
+### Update 2026-12-10 17:37
+- Decisions: Preserve image identity and previous public read level during library-to-archive cataloguing.
+- Implementation: Compose the validated class transform, archive-unit attachment, and publication review/apply in one writer transaction. Check the source revision, model ranges, image identity and authorization. Repair an unambiguous legacy access mode within that transaction.
+- Open: Coordinated API/library/frontend release and deployment.
+- Risks/Assumptions: The project needs archive policy and publication configuration. No deployment performed.
+
 ### Update 2026-12-08 17:19
 - Decisions: Promote Home-accepted API/library 1.2.13 and frontend 0.1.63 to Production after explicit user acceptance; retain data/model/scheduler state.
 - Implementation: Exact images verified healthy; only API/identity/frontend replaced, five sibling IDs and timers unchanged, final no-op plan passed. KIMnet filter completes in 1.712 s; all 971 distinct objects/count verified across 21 API pages (median 489.9 ms), with 1,144 media. Archive navigation, detail/back and mobile checks pass. Production receipt linked from release documentation.

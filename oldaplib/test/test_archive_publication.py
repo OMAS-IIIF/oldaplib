@@ -4,7 +4,8 @@ import copy
 from dataclasses import replace
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from contextlib import nullcontext
 from oldaplib.src.archive_publication import (
     validate_definition,
     guard_publication,
@@ -64,6 +65,51 @@ class PublicationTests(unittest.TestCase):
                 )
 
         self.Media = Media
+
+    def test_catalogue_preserves_read_level_and_never_republishes_private_media(self):
+        service = object.__new__(ArchivePublication)
+        service._con = self.con
+        service.factory = MagicMock()
+        policy = replace(self.policy, editorial_roles=(BASE + "Publisher",), grant_editor_roles_on_creation=True)
+        for public, expected in [(None, None), (DP.DATA_RESTRICTED, "DATA_RESTRICTED"),
+                                 (DP.DATA_PERMISSIONS, "DATA_VIEW")]:
+            with self.subTest(public=public):
+                image, unit = MagicMock(), MagicMock()
+                image.name, unit.iri = "museum:Library", Iri("urn:test:unit")
+                fields = {"oldap:lastModificationDate": "stamp", "shared:originalMimeType": "image/jpeg",
+                          "shared:assetId": "asset", "shared:mediaAccessMode": "local"}
+                image.get.side_effect = lambda key: fields.get(str(key))
+                image.attachedToRoleAnnotation = {Q("oldap:Unknown"): public} if public else {}
+                if public is None:
+                    image.attachedToRoleAnnotation[Q("museum:Reader")] = DP.DATA_RESTRICTED
+                image.transform_class.return_value = SimpleNamespace(iri=Iri("urn:test:image"), name="museum:Media")
+                service.factory.read.side_effect = [image, unit]
+                with (patch.object(service, "_configured", return_value=(policy, DEFINITION)),
+                      patch("oldaplib.src.archive_publication.resource_transaction", return_value=nullcontext()),
+                      patch("oldaplib.src.archive_publication.is_a", side_effect=lambda obj, name:
+                            (obj is image and name == "shared:MediaObject") or (obj is unit and name == "shared:ArchiveUnit")),
+                      patch.object(ArchivePolicy, "require_editor"), patch.object(ArchivePolicy, "require_data"),
+                      patch.object(ArchivePolicy, "is_catalogued", side_effect=[False, True]),
+                      patch.object(service, "_check_catalogue_references"),
+                      patch("oldaplib.src.archive_publication._kind", side_effect=[None, "media"]),
+                      patch.object(service, "_authorize") as authorize, patch.object(service, "apply") as apply,
+                      patch.object(service, "preview", return_value={"revision": "r"}) as preview):
+                    result = service.catalogue_image("urn:test:image", "urn:test:unit", "stamp",
+                                                     {"museum:title": ["Title@en"]}, source_class="museum:Library",
+                                                     target_class="museum:Media", draft_status=BASE + "Draft")
+                self.assertEqual(result["iri"], "urn:test:image")
+                transform = image.transform_class.call_args.kwargs
+                self.assertEqual(transform["link_from_iri"], unit.iri)
+                self.assertEqual(transform["attached_to_role"]["museum:Publisher"], DP.DATA_UPDATE)
+                self.assertNotIn("oldap:Unknown", transform["attached_to_role"])
+                if expected:
+                    authorize.assert_called_once()
+                    preview.assert_called_once_with({"resourceIri": "urn:test:image", "permission": expected})
+                    self.assertEqual(apply.call_args.args[0]["permission"], expected)
+                else:
+                    self.assertEqual(transform["attached_to_role"]["museum:Reader"], DP.DATA_RESTRICTED)
+                    preview.assert_not_called()
+                    apply.assert_not_called()
 
     def test_automatic_creation_grants_capability_is_policy_driven(self):
         service = object.__new__(ArchivePublication)

@@ -1,5 +1,7 @@
 # OLDAPlib Project Context
 
+- Local source addition: ArchivePublication.catalogue_image conserves library-image identity and read access through a class change and archive-unit attachment. See docs/archive_publication.md.
+
 - Published patch 1.2.13 packages the class-selection correction with 77 exact-installed-wheel tests, including disposable 1,200-candidate authorization/structured-date acceptance. PyPI wheel/sdist hashes are verified; API/library 1.2.13 are verified on Home and Production; coordinated activation is tracked in `docs/release-1.2.13-results.json`; Production KIMnet acceptance now covers all 971 distinct objects across 21 pages.
 
 - Local post-rollback correction (2026-12-08): candidate-search slowdown was traced to instantiated-class enumeration, not ACL lookup. `class_choices` now resolves the target and schema descendants before checking selected-graph instances. A socket-free disposable Jena fixture with 1,200 dated KIMnet-style candidates verifies permissions/revocation, source filters, pages and API date hydration; matched page median 10.256 s → 0.126 s. See `docs/search_resource_candidates.md` and its scale receipts. The correction is published in 1.2.13 and verified on Home through the guarded API/identity-only update; native development services were not restarted. The identical images are now verified on Production, including all 971 KIMnet objects; no data/model/schedule changes occurred.

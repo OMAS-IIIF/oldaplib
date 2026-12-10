@@ -57,3 +57,15 @@ Exact receipt replay passed; both catalog records and survivor metadata remained
 unchanged. The merge itself is a one-off local migration, not a new general API.
 A development build is installed only in the harvester venv; release before
 production rollout. The running API needs no restart for this direct-library path.
+
+## Cataloguing library images
+
+`catalogue_image` requires archive editor authority, DELETE on the source and UPDATE on
+the selected archive unit. It checks the source revision and incoming property ranges
+before reclassifying a local image as configured catalogue media. The image keeps its IRI
+and local asset. Legacy local images can acquire a missing media access mode in the same
+transaction. Contributor writes become read grants and configured editorial grants apply.
+An existing public grant additionally requires publication authority. Internal preview and
+apply restore its read level, capped at DATA_VIEW, before the transaction commits. Private
+images retain the supplied unpublished draft status. Archive object/event links use the
+normal editorial workflow after transfer.

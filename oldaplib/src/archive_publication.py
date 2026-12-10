@@ -5,11 +5,14 @@ It never accepts arbitrary metadata or role assignments. The durable resource
 transaction commits the complete set and its idempotency receipt together.
 """
 
+from contextvars import ContextVar
 from datetime import datetime, timezone
+from uuid import uuid4
 import json
 
-from oldaplib.src.archive_domain import single, values
-from oldaplib.src.archive_policy import ArchiveConflict, canonical_iri, _absolute
+from oldaplib.src.archive_domain import is_a, single, values
+from oldaplib.src.archive_policy import ArchiveConflict, canonical_iri, creation_grants, _absolute
+from oldaplib.src.objectfactory import resource_class_is_or_extends
 
 from oldaplib.src.archive_repository import ArchiveRepository, RECEIPT_GRAPH, _digest
 from oldaplib.src.enums.datapermissions import DataPermission as DP
@@ -24,6 +27,11 @@ from oldaplib.src.resource_transaction import resource_transaction, resource_que
 from oldaplib.src.xsd.iri import Iri
 from oldaplib.src.xsd.xsd_anyuri import Xsd_anyURI
 from oldaplib.src.xsd.xsd_qname import Xsd_QName as Q
+
+
+# The catalogue command removes an existing public grant within its transaction
+# and restores its read level through the normal publication command before commit.
+_catalogue_source = ContextVar("catalogue_source", default=None)
 
 
 class PublicationConflict(ArchiveConflict):
@@ -179,7 +187,8 @@ def guard_publication(instance, operation, args, kwargs, policy, previous):
             old_status is not None
             and canonical_iri(policy.context, old_status)
             == definition["publishedStatusIri"]
-        ) or _public_permission(persisted, policy, definition) is not None:
+        ) or (_public_permission(persisted, policy, definition) is not None
+              and _catalogue_source.get() is not instance):
             raise PublicationConflict(
                 "Public resources cannot be transformed through generic CRUD."
             )
@@ -266,6 +275,119 @@ class ArchivePublication(ArchiveRepository):
         }} }}"""
         if not resource_query(self._con, query)["boolean"]:
             raise OldapErrorNoPermission("Publication permission is required.")
+
+    def _read_library_image(self, iri, source_class, policy):
+        """Hydrate older local assets whose data predates the required access mode.
+
+        Read the permission-filtered raw record only when construction failed.
+        Repair only an unambiguous local asset, inside the transfer transaction.
+        Any authorization, stale-write, metadata or publication failure rolls back
+        this repair together with the class change.
+        """
+        try:
+            return self.factory.read(iri)
+        except OldapErrorValue:
+            raw = self.factory.read_data(iri)
+            mode = "shared:mediaAccessMode"
+            if (str(raw.resource_class) != source_class or Q(mode) not in raw.properties
+                    or raw.data.get(mode) or not raw.data.get("shared:assetId")
+                    or raw.data.get("shared:mediaUrl") or raw.data.get("shared:thumbnailUrl")):
+                raise
+            self._con.transaction_update(policy.context.sparql_context + f"""INSERT DATA {{
+                GRAPH {self.project.projectShortName}:data {{ {iri.toRdf} shared:mediaAccessMode "local" }}
+            }}""")
+            return self.factory.read(iri)
+
+    def _check_catalogue_references(self, source, target, policy):
+        """Check each incoming property range without disclosing hidden referrers."""
+        query = policy.context.sparql_context + f"""SELECT DISTINCT ?type ?property WHERE {{
+            GRAPH {self.project.projectShortName}:data {{
+                ?referrer ?property {source.iri.toRdf} ; a ?type .
+            }}
+        }}"""
+        for binding in resource_query(self._con, query)["results"]["bindings"]:
+            model = self.factory.createObjectInstance(policy.context.iri2qname(binding["type"]["value"]))
+            prop = model.resolved_properties().get(policy.context.iri2qname(binding["property"]["value"]))
+            if prop and prop.toClass and not resource_class_is_or_extends(target, str(prop.toClass)):
+                raise PublicationConflict("An existing reference requires the current media class.")
+
+    def catalogue_image(self, iri, archive_unit_iri, expected_date, properties, *,
+                        source_class, target_class, draft_status):
+        """Reclassify one existing local image and attach it to an archive unit.
+
+        The application selects the source/target model and initial private status.
+        The caller supplies editable archive metadata only. The transaction keeps
+        the asset and incoming links, derives archive-safe reader/editor grants,
+        and republishes previously public images at their former read level.
+        """
+        with resource_transaction(self._con):
+            policy, definition = self._configured()
+            policy.require_editor()
+            source = self._read_library_image(Iri(iri, validate=True), source_class, policy)
+            policy.require_data(source, DP.DATA_DELETE)
+            if (str(source.name) != source_class or not is_a(source, "shared:MediaObject")
+                    or is_a(source, "shared:StagingMediaObject") or policy.is_catalogued(source)
+                    or _kind(source, definition)):
+                raise PublicationConflict("The source is no longer a library medium.")
+            if single(source, "oldap:lastModificationDate") != expected_date:
+                raise PublicationConflict("The image changed. Reload its metadata.")
+            target = self.factory.createObjectInstance(target_class)
+            if not policy.is_catalogued(target) or _kind(target, definition) != "media":
+                raise OldapErrorValue("The target is not a configured catalogue medium.")
+            self._check_catalogue_references(source, target, policy)
+            unit = self.factory.read(Iri(archive_unit_iri, validate=True))
+            if not is_a(unit, "shared:ArchiveUnit"):
+                raise OldapErrorValue("An archive unit is required.")
+            policy.require_data(unit, DP.DATA_UPDATE)
+            mime = str(single(source, "shared:originalMimeType") or "").lower()
+            media_type = single(source, "dcterms:type")
+            kind = canonical_iri(policy.context, media_type) if media_type else ""
+            image = (mime.startswith("image/") or str(single(source, "shared:protocol")) == "iiif"
+                     or kind in {"http://purl.org/dc/dcmitype/Image", "http://purl.org/dc/dcmitype/StillImage"})
+            if (not image or mime.startswith("video/") or kind == "http://purl.org/dc/dcmitype/MovingImage"
+                    or not single(source, "shared:assetId")):
+                raise OldapErrorValue("A local still image with an asset ID is required.")
+            mode = single(source, "shared:mediaAccessMode")
+            if mode is not None and str(mode) != "local":
+                raise OldapErrorValue("A local still image is required.")
+
+            public = _public_permission(source, policy, definition)
+            if public is not None:
+                self._authorize(policy, definition)
+            grants = {}
+            for role, permission in source.attachedToRoleAnnotation.items():
+                key = canonical_iri(policy.context, role)
+                if permission is None:
+                    raise PublicationConflict("A source role has no explicit permission.")
+                if key != definition["publicRoleIri"]:
+                    grants[key] = permission if key in policy.editorial_roles else min(permission, DP.DATA_VIEW)
+            grants = creation_grants(policy, grants, archive_unit=False)
+            if not grants:
+                raise OldapErrorConfiguration("Catalogue media require configured editorial grants.")
+            status = str(policy.context.iri2qname(definition["statusPropertyIri"]))
+            relation = str(policy.context.iri2qname(definition["mediaToRootPropertyIri"]))
+            properties = dict(properties)
+            if (canonical_iri(policy.context, draft_status) == definition["publishedStatusIri"]
+                    or properties.pop(status, [draft_status]) != [draft_status]):
+                raise OldapErrorValue("The initial status must be a private catalogue status.")
+            if any(":" not in key or key.startswith("oldap:") for key in properties) or relation in properties:
+                raise OldapErrorValue("Supply editable catalogue metadata only.")
+            token = _catalogue_source.set(source)
+            try:
+                result = source.transform_class(
+                    target_class, expected_source_class=source_class, preserve_class="shared:MediaObject",
+                    properties={**properties, status: [draft_status]},
+                    attached_to_role={str(policy.context.iri2qname(key)): perm for key, perm in grants.items()},
+                    link_from_iri=unit.iri, link_from_property="shared:hasMediaObject",
+                )
+            finally:
+                _catalogue_source.reset(token)
+            if public is not None:
+                request = {"resourceIri": canonical_iri(policy.context, result.iri),
+                           "permission": min(public, DP.DATA_VIEW).name}
+                review = self.preview(request)
+                self.apply({**request, "revision": review["revision"]}, str(uuid4()))
+            return {"iri": str(result.iri), "resourceClass": str(result.name)}
 
     def capabilities(self, resource_iri=None):
         """Return only public feature availability and current role capability."""
