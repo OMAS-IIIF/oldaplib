@@ -224,3 +224,55 @@ def test_update_conflict_is_not_retried():
     assert post.call_count == 1
     assert '/UPDATE/' in post.call_args.args[0]
     sleep.assert_not_called()
+
+
+@pytest.mark.parametrize('error, outcome', [
+    (requests.Timeout, 'timeout'),
+    (requests.ConnectionError, 'connection'),
+    (requests.RequestException, 'transport'),
+])
+def test_transport_failure_correlation_without_replay_or_sensitive_text(caplog, error, outcome):
+    """Only the bounded category and ID may cross into diagnostic records."""
+    from oldaplib.src.jena_diagnostics import request_id
+
+    con = connection()
+    con._token = 'private-user-token'
+    con._http = Mock()
+    con._http.post.side_effect = error('private-error')
+    identifier = uuid4().hex
+    binding = request_id.set(identifier)
+    try:
+        with pytest.raises(OldapErrorConfiguration):
+            con._send('READ', 'private-query')
+    finally:
+        request_id.reset(binding)
+    con._http.post.assert_called_once()
+    assert con._http.post.call_args.kwargs['headers']['X-Request-ID'] == identifier
+    assert f'request_id={identifier} operation=READ status=0 outcome={outcome} elapsed_ms=' in caplog.text
+    assert 'private-' not in caplog.text
+    assert str(con._session_id) not in caplog.text
+
+
+def test_success_logging_is_opt_in_and_rejects_invalid_ids(caplog, monkeypatch):
+    """Legacy callers receive a safe generated ID even without a Flask context."""
+    import logging
+    from oldaplib.src.jena_diagnostics import request_id
+
+    caplog.set_level(logging.INFO, logger='oldaplib.src.jena_diagnostics')
+    con = connection()
+    con._http = Mock()
+    con._http.post.return_value.status_code = 200
+    con._http.post.return_value.text = 'private-response'
+    monkeypatch.delenv('OLDAP_JENA_DIAGNOSTICS', raising=False)
+    con._send('BOOTSTRAP', 'private-read', bootstrap=True)
+    assert 'jena_transport' not in caplog.text
+    monkeypatch.setenv('OLDAP_JENA_DIAGNOSTICS', '1')
+    binding = request_id.set('private-invalid-id')
+    try:
+        con._send('BOOTSTRAP', 'private-read', bootstrap=True)
+    finally:
+        request_id.reset(binding)
+    identifier = con._http.post.call_args.kwargs['headers']['X-Request-ID']
+    assert len(identifier) == 32 and identifier.isalnum()
+    assert f'request_id={identifier} operation=BOOTSTRAP status=200 outcome=ok' in caplog.text
+    assert 'private-' not in caplog.text

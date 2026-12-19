@@ -44,7 +44,45 @@ public class JenaSessionServlet extends HttpServlet {
             throw new IllegalArgumentException("Explicit service credentials required");
     }
 
-    /** Production has no failure injection or debug output. Probe subclasses opt in. */
+    /** Request-local diagnostics. No path, session ID, exception text or body is logged. */
+    private static final class Trace {
+        static final boolean verbose = "1".equals(System.getenv("OLDAP_JENA_DIAGNOSTICS"));
+        final String id;
+        final long start = System.nanoTime();
+        String stage = "authorization";
+        String failure = "none";
+        long identityNanos;
+        long dispatchStart;
+        long dispatchNanos;
+        int identityStatus;
+
+        Trace(HttpServletRequest request) {
+            String supplied = request.getHeader("X-Request-ID");
+            id = supplied != null && supplied.matches("[0-9a-f]{32}")
+                ? supplied : UUID.randomUUID().toString().replace("-", "");
+        }
+
+        void dispatch() {
+            stage = "dispatch";
+            dispatchStart = System.nanoTime();
+        }
+
+        void writing() {
+            dispatchNanos = System.nanoTime() - dispatchStart;
+            stage = "response";
+        }
+
+        void finish(int status) {
+            if (!verbose && status < 500) return;
+            long now = System.nanoTime();
+            if (stage.equals("dispatch")) dispatchNanos = now - dispatchStart;
+            System.err.println(String.format(Locale.ROOT,
+                "jena_request request_id=%s status=%d stage=%s failure=%s identity_status=%d identity_ms=%.3f dispatch_ms=%.3f elapsed_ms=%.3f",
+                id, status, stage, failure, identityStatus, identityNanos / 1e6, dispatchNanos / 1e6, (now - start) / 1e6));
+        }
+    }
+
+    /** Failure injection and raw debugging are confined to the isolated probe. */
     String fulltextFault(HttpServletRequest request) { return null; }
     String commitFault(HttpServletRequest request) { return null; }
     void reportFailure(Throwable error) { }
@@ -65,18 +103,22 @@ public class JenaSessionServlet extends HttpServlet {
     }
 
     /** Fail closed on invalid credentials OR unavailable/malformed verification. */
-    String authenticate(HttpServletRequest request) throws Exception {
+    private String authenticate(HttpServletRequest request, Trace trace) throws Exception {
         authenticateService(request);
         String authorization = request.getHeader("Authorization");
         if (authorization == null || !authorization.startsWith("Bearer ") || authorization.length() > 8192)
             throw new JenaSessionEngine.Refusal(401, "Invalid access token");
+        trace.stage = "identity";
+        long started = System.nanoTime();
         var validation = HttpRequest.newBuilder(verificationUrl).timeout(Duration.ofSeconds(2))
+            .header("X-Request-ID", trace.id)
             .header("Authorization", "Bearer " + verificationSecret)
             .header("Content-Type", "application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString("token=" + URLEncoder.encode(
                 authorization.substring(7), StandardCharsets.UTF_8))).build();
         try {
             var response = verifier.send(validation, HttpResponse.BodyHandlers.ofString());
+            trace.identityStatus = response.statusCode();
             if (response.statusCode() != 200 || response.body().length() > 16384)
                 throw new IllegalStateException("Identity service response invalid");
             var identity = JSON.parse(response.body());
@@ -85,7 +127,20 @@ public class JenaSessionServlet extends HttpServlet {
             if (actor == null || !URI.create(actor).isAbsolute()) throw new IllegalStateException("Invalid verified actor");
             return actor;
         } catch (JenaSessionEngine.Refusal refusal) { throw refusal; }
-        catch (Exception error) { throw new JenaSessionEngine.Refusal(503, "Identity verification unavailable"); }
+        catch (Exception error) {
+            // Keep the transport cause locally, without forwarding exception messages.
+            trace.failure = error instanceof HttpTimeoutException ? "timeout"
+                : error instanceof ConnectException ? "connect"
+                : error instanceof IOException ? "io"
+                : trace.identityStatus != 200 ? "identity_http" : "identity_invalid";
+            trace.failure += ":" + error.getClass().getSimpleName();
+            Throwable root = error;
+            for (int depth = 0; depth < 8 && root.getCause() != null; depth++) root = root.getCause();
+            if (root.getClass() != error.getClass()) trace.failure += ":" + root.getClass().getSimpleName();
+            throw new JenaSessionEngine.Refusal(503, "Identity verification unavailable");
+        } finally {
+            trace.identityNanos = System.nanoTime() - started;
+        }
     }
 
     /** Probe-only timing extension; the service emits no diagnostic headers. */
@@ -101,6 +156,8 @@ public class JenaSessionServlet extends HttpServlet {
     }
 
     @Override protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        Trace trace = new Trace(request);
+        int errorStatus = 0;
         try {
             long authenticationStart = System.nanoTime();
             if ("/bootstrap".equals(request.getPathInfo())) {
@@ -114,14 +171,16 @@ public class JenaSessionServlet extends HttpServlet {
                     throw new JenaSessionEngine.Refusal(401, "Invalid bootstrap credentials");
                 byte[] bytes = readBody(request, REQUEST_LIMIT);
                 long authenticationNanos = System.nanoTime() - authenticationStart;
-                long dispatchStart = System.nanoTime();
+                trace.dispatch();
                 String result = engine.dispatch("READ", UUID.randomUUID(), "bootstrap", new String(bytes, StandardCharsets.UTF_8));
-                writeTimings(request, response, authenticationNanos, System.nanoTime() - dispatchStart);
+                trace.writing();
+                writeTimings(request, response, authenticationNanos, trace.dispatchNanos);
                 response.setContentType("application/sparql-results+json; charset=UTF-8");
                 response.getWriter().write(result);
                 return;
             }
-            String identity = authenticate(request);
+            String identity = authenticate(request, trace);
+            trace.stage = "request";
             long authenticationNanos = System.nanoTime() - authenticationStart;
             String[] path = request.getPathInfo().split("/");
             if (path.length != 3) throw new JenaSessionEngine.Refusal(404, "Expected /operation/uuid");
@@ -137,9 +196,10 @@ public class JenaSessionServlet extends HttpServlet {
                     || !MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), supplied.getBytes(StandardCharsets.UTF_8)))
                     throw new JenaSessionEngine.Refusal(403, "Fulltext administration credential required");
                 String injection = fulltextFault(request);
-                long dispatchStart = System.nanoTime();
+                trace.dispatch();
                 String result = engine.fulltext(operation, new String(bytes, StandardCharsets.UTF_8), injection);
-                writeTimings(request, response, authenticationNanos, System.nanoTime() - dispatchStart);
+                trace.writing();
+                writeTimings(request, response, authenticationNanos, trace.dispatchNanos);
                 response.setContentType("application/json; charset=UTF-8");
                 response.setHeader("Cache-Control", "no-store");
                 response.getWriter().write(result);
@@ -151,12 +211,13 @@ public class JenaSessionServlet extends HttpServlet {
                 response.sendError(503);
                 return;
             }
-            long dispatchStart = System.nanoTime();
+            trace.dispatch();
             String result = engine.dispatch(operation, id, identity, new String(bytes, StandardCharsets.UTF_8));
             // Opt-in diagnostics on this isolated authenticated probe only.
             // Dispatch includes parsing, dataset access and result serialization;
             // it must not be described as pure query evaluation time.
-            writeTimings(request, response, authenticationNanos, System.nanoTime() - dispatchStart);
+            trace.writing();
+            writeTimings(request, response, authenticationNanos, trace.dispatchNanos);
             if (operation.equals("COMMIT") && "yes".equals(fault)) {
                 response.sendError(503);
                 return;
@@ -168,7 +229,11 @@ public class JenaSessionServlet extends HttpServlet {
             reportFailure(cause);
             int status = cause instanceof JenaSessionEngine.Refusal refusal ? refusal.status :
                 cause instanceof IOException ? 503 : 400;
+            errorStatus = status;
+            if (trace.failure.equals("none")) trace.failure = cause.getClass().getSimpleName();
             response.sendError(status, cause instanceof JenaSessionEngine.Refusal ? cause.getMessage() : "Invalid request");
+        } finally {
+            trace.finish(errorStatus == 0 ? response.getStatus() : errorStatus);
         }
     }
 

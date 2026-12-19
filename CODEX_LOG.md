@@ -1,3 +1,15 @@
+### Update 2026-12-19 02:07
+- Decisions: Expire idle JDK HTTP connections after one second, before Gunicorn's two-second limit. Preserve request deadlines and retry behaviour.
+- Implementation: Set the JVM property in the generated launcher. Add strict and 16-worker diagnostic runs. With Gunicorn at two seconds, 8/321 baseline reads failed versus 0/1026 across both new runs. All 26 service checks passed.
+- Open: Rebuild the service distribution for any future rollout. No installed service changed.
+- Risks/Assumptions: Applies to JDK HTTP clients in the service JVM. Long pauses can require a new connection. See services/jena/read-diagnostics.md.
+
+### Update 2026-12-19 02:03
+- Decisions: Correlate API, Python transport, Java and identity requests without retries, credential logging or altered responses.
+- Implementation: Add default failure diagnostics, optional successful timings and disposable read checks. 83 Python tests and 26 service checks passed. See services/jena/read-diagnostics.md for the controlled 19/321 versus 0/321 comparison.
+- Open: Evaluate client and server idle lifetimes separately before changing deployment settings. Historical production cause remains unproven.
+- Risks/Assumptions: Scheduling affects reproduction. The harness uses synthetic reads on an isolated dataset. No installed services were replaced.
+
 ### Update 2026-12-19 01:44
 - Decisions: Record the public PyPI 1.2.15 release.
 - Implementation: Verified both published distributions byte for byte and ran 125 tests and two subtests on a fresh public wheel installation.

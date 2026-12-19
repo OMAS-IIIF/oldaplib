@@ -19,6 +19,7 @@ import jwt
 import requests
 from rdflib import Graph
 
+from oldaplib.src import jena_diagnostics
 from oldaplib.src.authentication import AuthorizationContext
 from oldaplib.src.connection import Connection
 from oldaplib.src.enums.sparql_result_format import SparqlResultFormat
@@ -207,11 +208,19 @@ class JenaConnection(Connection):
             path = f'/{operation}/{self._session_id or uuid4()}'
         if admin:
             headers['X-Oldap-Fulltext-Admin-Key'] = self._jena.fulltext_key
+        identifier = jena_diagnostics.current_id()
+        headers['X-Request-ID'] = identifier
+        started = time.monotonic()
         try:
             response = self._http.post(self._jena.url + path, data=body.encode('utf-8'), headers=headers,
                                      timeout=timeout or self._jena.timeout, allow_redirects=False)
         except requests.RequestException as error:
+            category = ('timeout' if isinstance(error, requests.Timeout) else
+                        'connection' if isinstance(error, requests.ConnectionError) else 'transport')
+            jena_diagnostics.record(identifier, operation, started, 0, category)
             raise OldapErrorConfiguration(f'Jena {operation} response unavailable; no automatic retry.') from error
+        jena_diagnostics.record(identifier, operation, started, response.status_code,
+                                'ok' if response.status_code == 200 else 'http_error')
         if response.status_code == 409:
             raise OldapErrorAlreadyExists(f'Jena {operation} refused: conflict or writer busy.')
         if response.status_code >= 500 or 300 <= response.status_code < 400:

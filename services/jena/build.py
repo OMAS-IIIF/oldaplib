@@ -64,7 +64,8 @@ heap=${JAVA_HEAP_MB:-8192}
 case "$heap" in ''|*[!0-9]*) echo 'JAVA_HEAP_MB must be a positive integer' >&2; exit 2;; esac
 [ "$heap" -gt 0 ] || exit 2
 base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-exec "$JAVA_HOME/bin/java" "-Xmx${heap}m" -cp "$base/lib/*" JenaService "$@"
+# Retire idle verifier connections before Gunicorn closes them at two seconds.
+exec "$JAVA_HOME/bin/java" "-Xmx${heap}m" -Djdk.httpclient.keepalive.timeout=1 -cp "$base/lib/*" JenaService "$@"
 ''')
         launcher.chmod(0o755)
         manifest = {'version': VERSION, 'backup_tool_sha256': hashlib.sha256(operator.read_bytes()).hexdigest(), 'fuseki_version': '6.3.0', 'fuseki_sha256': digest,
