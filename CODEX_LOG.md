@@ -1,3 +1,9 @@
+### Update 2026-12-19 01:42
+- Decisions: Release oldaplib 1.2.15 for consistent list node projections.
+- Implementation: Update Python and Java version markers and add release notes.
+- Open: Verify both distributions on PyPI.
+- Risks/Assumptions: No Java service upgrade or dependency change.
+
 ### Update 2026-12-19 01:39
 - Decisions: Decode projected list nodes independently of earlier hierarchy reads in the worker.
 - Implementation: Search and all_resources discover project list prefixes before decoding candidate node URIs. Discovery joins active transactions. 125 isolated tests and two subtests passed. After local API restart, the first search returned compact names for all 1,640 media roles, 17 organisation classifications and 1,409 types.
