@@ -1,3 +1,9 @@
+### Update 2026-12-19 01:44
+- Decisions: Record the public PyPI 1.2.15 release.
+- Implementation: Verified both published distributions byte for byte and ran 125 tests and two subtests on a fresh public wheel installation.
+- Open: Production activation tracked in oldap-setup.
+- Risks/Assumptions: No Java upgrade.
+
 ### Update 2026-12-19 01:42
 - Decisions: Release oldaplib 1.2.15 for consistent list node projections.
 - Implementation: Update Python and Java version markers and add release notes.

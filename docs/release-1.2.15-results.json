@@ -1,0 +1,34 @@
+{
+  "version": "1.2.15",
+  "sourceCommit": "6ebb5e1",
+  "tag": "v1.2.15",
+  "published": true,
+  "registry": "https://pypi.org/project/oldaplib/1.2.15/",
+  "artifacts": {
+    "oldaplib-1.2.15-py3-none-any.whl": "640896a2fef50ce7ef817972ae229d7e210d756bb66ab7dcb75d6e588e07a4ac",
+    "oldaplib-1.2.15.tar.gz": "239386dea74da96d83254338e12ea4c50813270faf371310248ff62ab3daa112"
+  },
+  "verification": {
+    "poetryCheckLock": true,
+    "wheelAndSdistBuilt": true,
+    "publicHashesMatch": true,
+    "isolatedPublicWheelInstall": true,
+    "publicWheelTestsPassed": 125,
+    "subtestsPassed": 2,
+    "modules": [
+      "test_context",
+      "test_jena_archive_reads",
+      "test_jena_fulltext_config",
+      "test_jena_schema_scope",
+      "test_list_node_context",
+      "test_objectfactory",
+      "test_search_list_nodes",
+      "test_search_resource_iris"
+    ],
+    "objectFactoryClasses": [
+      "TestLuceneFulltextFilter",
+      "TestResourceConstructModelFiltering",
+      "TestSearchQueryGeneration"
+    ]
+  }
+}
