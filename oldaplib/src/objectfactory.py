@@ -145,6 +145,24 @@ class LogicOp(Enum):
 MAX_SEARCH_RESOURCE_IRIS = 10_000
 
 
+def _prepare_projected_list_nodes(con: IConnection, project: Project, result: dict) -> None:
+    """Resolve projected list IRIs before QueryProcessor converts URI bindings.
+
+    A fresh worker may not yet know the project's list prefixes. Only discover
+    registered lists if a result URI could belong to a list namespace created
+    by NamespaceIRI.expand. Discovery is shared by pages on this connection.
+    """
+    bindings = result['results']['bindings']
+    if not bindings:
+        return
+    base = str(project.namespaceIri)[:-1] + '/'
+    for row in bindings:
+        for term in row.values():
+            if term['type'] == 'uri' and term['value'].startswith(base) and '#' in term['value']:
+                OldapList.ensure_list_node_context(con, project)
+                return
+
+
 def normalize_search_resource_iris(values: list[Iri | str]) -> list[Iri]:
     """Validate and deduplicate an explicit search candidate set.
 
@@ -2704,6 +2722,9 @@ class ResourceInstance:
         Search project resources by class, direct properties, linked-resource
         properties, full-text filters, and hierarchical-list filters.
 
+        Projected list nodes use the project's registered list prefixes even
+        when no hierarchy or data model has been loaded on this worker.
+
         Normal [SearchFilter][oldaplib.src.objectfactory.SearchFilter] items
         compare properties on the root result resource (`?res`).
         [LinkedResourceSearchFilter][oldaplib.src.objectfactory.LinkedResourceSearchFilter]
@@ -3250,6 +3271,8 @@ class ResourceInstance:
         except OldapError:
             logger.error(f'SPARQL: Failed to search for resources in project "{project_obj.projectShortName}"', exc_info=True)
             raise
+        if not countOnly and projection_props:
+            _prepare_projected_list_nodes(con, project_obj, jsonres)
         res = QueryProcessor(context, jsonres)
         if countOnly:
             return res[0]['numResult']
@@ -3490,6 +3513,8 @@ class ResourceInstance:
         except OldapError:
             logger.error(f'SPARQL: Failed to retrieve resources for project "{project.projectShortName}"', exc_info=True)
             raise
+        if not countOnly and includeProperties:
+            _prepare_projected_list_nodes(con, project, jsonres)
         res = QueryProcessor(context, jsonres)
         if countOnly:
             return res[0]['numResult']

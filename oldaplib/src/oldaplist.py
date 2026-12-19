@@ -91,6 +91,7 @@ from oldaplib.src.helpers.oldaperror import OldapErrorValue, OldapError, OldapEr
 from oldaplib.src.helpers.query_processor import QueryProcessor
 from oldaplib.src.helpers.serializer import serializer
 from oldaplib.src.iconnection import IConnection
+from oldaplib.src.resource_transaction import resource_query
 from oldaplib.src.model import Model
 from oldaplib.src.helpers.attributechange import AttributeChange
 from oldaplib.src.oldaplistnode import OldapListNode
@@ -371,7 +372,7 @@ class OldapList(Model):
 
         # We only need the list IDs to register the deterministic L-<list_id>
         # namespaces used by OldapListNode; loading all nodes would be unnecessary.
-        for row in QueryProcessor(context, con.query(sparql)):
+        for row in QueryProcessor(context, resource_query(con, sparql)):
             list_id = row['list'].fragment
             node_prefix = Xsd_NCName("L-") + list_id
             context[node_prefix] = project.namespaceIri.expand(list_id)

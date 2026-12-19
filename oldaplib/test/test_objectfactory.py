@@ -433,7 +433,8 @@ class TestSearchQueryGeneration(unittest.TestCase):
             userIri=Iri('https://orcid.org/0000-0003-1681-4036', validate=False),
             query=query,
         )
-        project = SimpleNamespace(projectShortName=Xsd_NCName('fasnacht'))
+        project = SimpleNamespace(projectShortName=Xsd_NCName('fasnacht'),
+                                  namespaceIri=NamespaceIRI('http://fasnacht.digital/ns/'))
 
         with patch('oldaplib.src.objectfactory.Project.read', return_value=project):
             result = ResourceInstance.search(

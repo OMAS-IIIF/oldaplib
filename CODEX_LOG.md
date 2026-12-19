@@ -1,3 +1,9 @@
+### Update 2026-12-19 01:39
+- Decisions: Decode projected list nodes independently of earlier hierarchy reads in the worker.
+- Implementation: Search and all_resources discover project list prefixes before decoding candidate node URIs. Discovery joins active transactions. 125 isolated tests and two subtests passed. After local API restart, the first search returned compact names for all 1,640 media roles, 17 organisation classifications and 1,409 types.
+- Open: Local checkout only. No package or deployment.
+- Risks/Assumptions: Candidate detection follows NamespaceIRI.expand. Discovery adds at most one list query per connection and project, excluding counts and projections without candidate IRIs.
+
 ### Update 2026-12-11 00:10
 - Decisions: Release in-place library image cataloguing as patch 1.2.14.
 - Implementation: Bump package and Java build version markers. Package the verified image class transition with its ACL, publication and legacy-data handling.
