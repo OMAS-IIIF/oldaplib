@@ -1,3 +1,9 @@
+### Update 2026-12-19 02:11
+- Decisions: Release 1.2.16 with correlated Jena diagnostics and earlier idle connection expiry.
+- Implementation: Published wheel and source archive match local builds byte for byte. Both wheel installations passed 165 tests and two subtests.
+- Open: Verify production activation in oldap-setup.
+- Risks/Assumptions: No schema migration. The service distribution is deployed separately.
+
 ### Update 2026-12-19 02:07
 - Decisions: Expire idle JDK HTTP connections after one second, before Gunicorn's two-second limit. Preserve request deadlines and retry behaviour.
 - Implementation: Set the JVM property in the generated launcher. Add strict and 16-worker diagnostic runs. With Gunicorn at two seconds, 8/321 baseline reads failed versus 0/1026 across both new runs. All 26 service checks passed.
