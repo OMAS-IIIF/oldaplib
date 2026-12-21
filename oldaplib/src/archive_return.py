@@ -231,7 +231,7 @@ class ArchiveReturn:
             parts[2]
             if len(parts) == 3
             and parts[0] == project
-            and parts[1] in {"image", "video", "audio", "document", "other"}
+            and parts[1] in {"image", "video", "audio", "document", "model3d", "other"}
             else None
         )
         tree = StagingFolderTree(self._con, self.repo.project)

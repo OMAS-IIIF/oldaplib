@@ -57,7 +57,10 @@ medium, missing local asset identity, or a protected business annotation also bl
 A destination needs UPDATE on its folder and area and cannot be in Trash or
 Mobile. Prefer a retained folder. When no eligible retained placement exists,
 the command checks the local asset's project, media family and complete
-organisation storage subpath for writable destinations. Removing each folder
+organisation storage subpath for writable destinations. A managed GLB uses
+the `model3d` family. For example, `fasnacht/model3d/org` matches the
+`org` workspace path exactly. Unknown families and partial path matches
+provide no fallback destination. Removing each folder
 reference needs UPDATE on its folder. Removing a catalogue placement also needs
 archive structure permission and UPDATE on the archive unit.
 

@@ -272,10 +272,15 @@ class ArchiveReturnTest(unittest.TestCase):
         self.data.add(
             (URIRef(str(self.area.iri)), self.term("shared:mediaPath"), Literal("org"))
         )
-        self.assertEqual(
-            self.preview()["targetFolders"][0]["iri"], str(self.folder.iri)
-        )
-        self.medium.data[Q("shared:path")] = {"test/image/org-two"}
+        for family in ("image", "video", "audio", "document", "model3d", "other"):
+            with self.subTest(family=family):
+                self.medium.data[Q("shared:path")] = {f"test/{family}/org"}
+                self.assertEqual(
+                    self.preview()["targetFolders"][0]["iri"], str(self.folder.iri)
+                )
+                self.medium.data[Q("shared:path")] = {f"test/{family}/org-two"}
+                self.assertEqual(self.preview()["targetFolders"], [])
+        self.medium.data[Q("shared:path")] = {"test/unknown/org"}
         self.assertEqual(self.preview()["targetFolders"], [])
         self.medium.data[Q("shared:mediaAccessMode")] = {"external"}
         self.assertEqual(self.preview()["blockers"][0]["reason"], "EXTERNAL_ASSET")

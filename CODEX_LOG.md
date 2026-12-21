@@ -1,3 +1,15 @@
+### Update 2026-12-21 00:40
+- Decisions: Accept the media server's model3d family for reviewed archive returns without retained references.
+- Implementation: Extend the family allowlist and verify all six families, exact storage matching and rejection of unknown families. 49 tests and 27 subtests passed. A disposable API returned the directly uploaded Piccolo to the matching private folder.
+- Open: Deploy the updated library with the API before enabling direct GLB returns.
+- Risks/Assumptions: Folder ownership, ACLs, review revision and usage blockers are unchanged. No ontology change.
+
+### Update 2026-12-20 23:43
+- Decisions: Retain shared:MediaObject for GLB datasets. MIME discrimination belongs to the application.
+- Implementation: Added offline property, staging and archive contract tests. Five focused modules passed 51 tests and 21 subtests.
+- Open: Verify Home when reachable. Upload and lifecycle checks remain separate.
+- Risks/Assumptions: The optional Fasnacht YAML check requires a sibling oldap-tools checkout. It ran locally.
+
 ### Update 2026-12-19 02:11
 - Decisions: Release 1.2.16 with correlated Jena diagnostics and earlier idle connection expiry.
 - Implementation: Published wheel and source archive match local builds byte for byte. Both wheel installations passed 165 tests and two subtests.
