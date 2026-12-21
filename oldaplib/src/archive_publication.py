@@ -672,6 +672,10 @@ class ArchivePublication(ArchiveRepository):
         media = self._read(media_iri, policy)
         relation = str(policy.context.iri2qname(definition['mediaToRootPropertyIri']))
         parents = {canonical_iri(policy.context, value) for value in values(media, relation)}
+        # A self-reference would collapse the parent into the media entry
+        # of the IRI-keyed review below and skip the root-class check.
+        if media_iri == parent_iri or media_iri in parents:
+            raise PublicationConflict('A medium cannot be its own parent.')
         if len(parents | {parent_iri}) + 1 > definition['maxResources']:
             raise PublicationConflict('Relation review exceeds resource limit.')
         resources = {media_iri: media}

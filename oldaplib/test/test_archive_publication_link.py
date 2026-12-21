@@ -53,3 +53,68 @@ class LinkTests(TestCase):
             self.service._receipt.return_value={'requestDigest':'other'}
             with self.assertRaises(PublicationConflict):self.service.apply_link(request,'6c49ea1c-ce68-46c4-bd14-983bdce55954')
         self.service._con.transaction_update.assert_not_called()
+
+    def test_new_or_existing_self_link_cannot_bypass_root_check(self):
+        """Do not collapse the media and parent entries into one review slot."""
+        media = self.request["mediaIri"]
+        with self.assertRaises(PublicationConflict):
+            self.service._link_review({**self.request, "parentIri": media}, self.policy, DEFINITION)
+        self.mocks[2].return_value = [media]
+        with self.assertRaises(PublicationConflict):
+            self.service._link_review(self.request, self.policy, DEFINITION)
+        self.service._con.transaction_update.assert_not_called()
+
+    def test_existing_parent_requires_update_and_configured_root_class(self):
+        """An additional parent cannot bypass checks on the existing relation."""
+        from oldaplib.src.helpers.oldaperror import OldapErrorNoPermission
+
+        existing = "urn:parent:existing"
+        self.mocks[2].return_value = [existing]
+
+        def check_permission(instance, permission):
+            self.assertEqual(permission, DP.DATA_UPDATE)
+            if instance.iri == existing:
+                raise OldapErrorNoPermission("Read-only parent")
+
+        self.mocks[4].side_effect = check_permission
+        with self.assertRaises(OldapErrorNoPermission):
+            self.service._link_review(self.request, self.policy, DEFINITION)
+        self.mocks[4].side_effect = None
+        self.mocks[0].side_effect = lambda r, d: "root" if r.iri == self.request["parentIri"] else "media"
+        with self.assertRaises(PublicationConflict):
+            self.service._link_review(self.request, self.policy, DEFINITION)
+        self.service._con.transaction_update.assert_not_called()
+
+    def test_jena_addition_preserves_existing_parent_and_grants_on_retry(self):
+        """Bind Jena grants in the review, then insert just one link and audit data."""
+        from oldaplib.src.archive_repository import _digest
+
+        service = self.service
+        service._configured = MagicMock(return_value=(self.policy, DEFINITION))
+        service._authorize = MagicMock()
+        service._receipt = MagicMock(return_value=None)
+        service._con._resource_permissions_rdf12 = True
+        self.mocks[2].return_value = ["urn:parent:existing"]
+        key = "6c49ea1c-ce68-46c4-bd14-983bdce55954"
+        with patch("oldaplib.src.archive_publication.resource_transaction", side_effect=lambda _: nullcontext()):
+            review = service.preview_link(self.request)
+            self.assertFalse(review["alreadyLinked"])
+            query = self.mocks[5].call_args.args[1]
+            self.assertIn("rdf:reifies <<(", query)
+            self.assertIn("<urn:parent:existing>", query)
+            self.assertEqual(self.mocks[4].call_count, 3)
+            request = {**self.request, "revision": review["revision"]}
+            result = service.apply_link(request, key)
+            self.assertEqual(result, {**self.request, "operationId": key, "state": "committed", "alreadyLinked": False})
+            self.mocks[2].return_value.append(self.request["parentIri"])
+            service._receipt.return_value = {"requestDigest": _digest(request), "result": result}
+            self.assertEqual(service.apply_link(request, key), result)
+            self.assertEqual(service._authorize.call_count, 3)
+
+        update, receipt = [call.args[0] for call in service._con.transaction_update.call_args_list]
+        self.assertIn("INSERT { <urn:media:test> <https://museum.example/model/depicts> <urn:parent:test>", update)
+        self.assertEqual(update.count("<https://museum.example/model/depicts>"), 1)
+        self.assertNotIn("urn:parent:existing", update)
+        self.assertNotIn("attachedToRole", update)
+        self.assertNotIn(DEFINITION["statusPropertyIri"], update)
+        self.assertIn("publication-link", receipt)

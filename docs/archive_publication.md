@@ -41,7 +41,12 @@ has been tested with rolled-back local GraphDB fixtures, not activated globally.
 `ArchivePublication.preview_link({"mediaIri": ..., "parentIri": ...})` reviews
 one additional parent. `apply_link({... , "revision": ...}, operation_id)` applies
 the exact review under the shared writer gate and records an idempotent receipt.
-Both are library commands; no new HTTP endpoint is introduced.
+Preview returns both IRIs, `revision` and `alreadyLinked`. Apply returns the IRIs,
+`operationId`, `state` and `alreadyLinked`. Retrying the same request and key
+returns the original result after authorization checks. A fresh review of an
+existing link yields `alreadyLinked: true` and allows a no-op receipt.
+The medium must be distinct from every parent, including earlier links.
+A self-reference would alias the medium in the review and bypass root validation.
 
 The caller must hold the configured publisher membership and UPDATE on the medium
 and every existing/new parent. All resources must already be published and have
@@ -55,8 +60,7 @@ Local acceptance: Nollhart link addition committed in the same outer transaction
 as a separately reviewed, library-guarded removal of its unreferenced duplicate.
 Exact receipt replay passed; both catalog records and survivor metadata remained
 unchanged. The merge itself is a one-off local migration, not a new general API.
-A development build is installed only in the harvester venv; release before
-production rollout. The running API needs no restart for this direct-library path.
+Use a build including the distinct-parent check when rolling out the HTTP workflow.
 
 ## Cataloguing library images
 

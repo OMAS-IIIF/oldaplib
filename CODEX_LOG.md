@@ -1,3 +1,9 @@
+### Update 2026-12-21 23:57
+- Decisions: Reuse the additive published-link command for archive administration. Preserve publication status, permissions, existing parents and generic CRUD restrictions.
+- Implementation: Reject requested and existing self-links before IRI-keyed review can bypass root validation. Added permission, class, Jena query and receipt replay regressions. 47 isolated publication tests and 20 subtests passed.
+- Open: Package the guarded library with the API before rollout.
+- Risks/Assumptions: Jena unit tests inspect generated statements. No installed repository or live records changed.
+
 ### Update 2026-12-21 22:38
 - Decisions: Reuse Dataset, local HTTP and model3d for separate GLB and SPZ assets. No ontology change.
 - Implementation: Added offline staging/archive RDF round trips, rights and sibling isolation, dataset filtering and exact direct-return path tests. 20 tests and 24 subtests passed.
