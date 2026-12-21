@@ -280,6 +280,18 @@ class ArchiveReturnTest(unittest.TestCase):
                 )
                 self.medium.data[Q("shared:path")] = {f"test/{family}/org-two"}
                 self.assertEqual(self.preview()["targetFolders"], [])
+        for suffix, mime in (("glb", "model/gltf-binary"), ("spz", "model/x.oldap.spz")):
+            with self.subTest(format=suffix):
+                self.medium.data[Q("shared:originalMimeType")] = {mime}
+                self.medium.data[Q("shared:derivativeName")] = {f"web.{suffix}"}
+                self.medium.data[Q("shared:path")] = {"test/model3d/org"}
+                self.assertEqual(
+                    [folder["iri"] for folder in self.preview()["targetFolders"]],
+                    [str(self.folder.iri)],
+                )
+                for path in ("other/model3d/org", "test/model3d/org/sub", "test/model3d/org-two"):
+                    self.medium.data[Q("shared:path")] = {path}
+                    self.assertEqual(self.preview()["targetFolders"], [])
         self.medium.data[Q("shared:path")] = {"test/unknown/org"}
         self.assertEqual(self.preview()["targetFolders"], [])
         self.medium.data[Q("shared:mediaAccessMode")] = {"external"}

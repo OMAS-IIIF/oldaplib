@@ -5,10 +5,13 @@ import unittest
 
 import yaml
 from pyshacl import validate
-from rdflib import Dataset, DCMITYPE, DCTERMS, Graph, Literal, Namespace, RDF, SH, URIRef
+from rdflib import BNode, Dataset, DCMITYPE, DCTERMS, Graph, Literal, Namespace, RDF, SH, URIRef
 
 SHARED = Namespace("http://oldap.org/shared#")
 EX = Namespace("https://example.test/media/")
+FA = Namespace("http://fasnacht.digital/ns/")
+SCHEMA = Namespace("https://schema.org/")
+MODELS = {"glb": "model/gltf-binary", "spz": "model/x.oldap.spz"}
 FASNACHT = Path(__file__).resolve().parents[3] / "oldap-tools/fasnacht/fasnacht-onto.yaml"
 
 
@@ -30,7 +33,9 @@ class TestMediaDatasetContract(unittest.TestCase):
         self.data.add((EX.asset, SHARED.protocol, Literal("http")))
         self.data.add((EX.asset, SHARED.derivativeName, Literal("web.glb")))
 
-    def violations(self, *, staged: bool = False) -> set[URIRef]:
+    def violations(
+        self, *, node: URIRef = EX.asset, staged: bool = False, archive: bool = False
+    ) -> set[URIRef]:
         """Validate OLDAP's combined property set and return failing paths.
 
         OLDAP inherits fields. Applying a closed parent separately via sh:node
@@ -40,7 +45,7 @@ class TestMediaDatasetContract(unittest.TestCase):
         graph = Graph()
         graph += self.shapes
         graph.add((EX.profile, RDF.type, SH.NodeShape))
-        graph.add((EX.profile, SH.targetNode, EX.asset))
+        graph.add((EX.profile, SH.targetNode, node))
         graph.add((EX.profile, SH.closed, self.shapes.value(SHARED.MediaObjectShape, SH.closed)))
         sources = [SHARED.MediaObjectShape]
         if staged:
@@ -48,10 +53,139 @@ class TestMediaDatasetContract(unittest.TestCase):
         for source in sources:
             for prop in self.shapes.objects(source, SH.property):
                 graph.add((EX.profile, SH.property, prop))
-        conforms, report, message = validate(self.data, shacl_graph=graph, focus_nodes=[EX.asset])
+        if archive:
+            self.archive_properties(graph)
+        # OLDAP treats the asserted resource class separately from media fields.
+        asserted_type = BNode()
+        graph.add((EX.profile, SH.property, asserted_type))
+        graph.add((asserted_type, SH.path, RDF.type))
+        conforms, report, message = validate(
+            self.data, shacl_graph=graph, focus_nodes=[node], use_shapes=[EX.profile]
+        )
         paths = set(report.objects(None, SH.resultPath))
         self.assertEqual(conforms, not paths, message)
         return paths
+
+    def archive_properties(self, graph: Graph) -> None:
+        """Project the YAML property constraints onto the inherited test shape."""
+        model = yaml.safe_load(FASNACHT.read_text(encoding="utf-8"))["ontology"]
+        graph.bind("fasnacht", model["project"]["namespace"])
+        graph.bind("oldap", "http://oldap.org/base#")
+        expand = graph.namespace_manager.expand_curie
+        for field in model["classes"]["fasnacht:ArchiveMediaObject"]["properties"]:
+            prop = BNode()
+            graph.add((EX.profile, SH.property, prop))
+            graph.add((prop, SH.path, expand(field["iri"])))
+            for key, predicate in (("min_count", SH.minCount), ("max_count", SH.maxCount)):
+                if key in field:
+                    graph.add((prop, predicate, Literal(field[key])))
+            if "datatype" in field:
+                graph.add((prop, SH.datatype, expand(field["datatype"])))
+            if "to_class" in field:
+                target = field["to_class"]
+                if target.startswith("list:"):
+                    target = "fasnacht:" + target.removeprefix("list:") + "Node"
+                graph.add((prop, SH["class"], expand(target)))
+
+    @unittest.skipUnless(FASNACHT.is_file(), "requires sibling oldap-tools checkout")
+    def test_model_round_trip(self) -> None:
+        """Check identity and placement across serialized staging and archive graphs."""
+        self.data = Graph()
+        for position, (suffix, mime) in enumerate(MODELS.items(), 1):
+            with self.subTest(format=suffix):
+                medium = EX[suffix]
+                identity = {
+                    DCTERMS.type: DCMITYPE.Dataset,
+                    SHARED.originalMimeType: Literal(mime),
+                    SHARED.originalName: Literal(f"Piccolo.{suffix}"),
+                    SHARED.derivativeName: Literal(f"web.{suffix}"),
+                    SHARED.assetId: Literal(f"asset-{suffix}"),
+                    SHARED.mediaAccessMode: Literal("local"),
+                    SHARED.protocol: Literal("http"),
+                    SHARED.path: Literal("fasnacht/model3d/org"),
+                }
+                for path, value in identity.items():
+                    self.data.add((medium, path, value))
+                self.assertEqual(self.violations(node=medium), set())
+                placement = {
+                    SHARED.inStagingArea: SHARED.StagingArea,
+                    SHARED.inStagingFolder: SHARED.StagingFolder,
+                    SHARED.stagingStatus: SHARED.StagingStatus,
+                }
+                for index, (path, kind) in enumerate(placement.items()):
+                    target = EX[f"placement-{index}"]
+                    self.data.add((medium, path, target))
+                    self.data.add((target, RDF.type, kind))
+                self.data.add((medium, RDF.type, SHARED.StagingMediaObject))
+                staged = self.data.serialize(format="turtle")
+                self.data = Graph().parse(data=staged, format="turtle")
+                self.assertEqual(self.violations(node=medium, staged=True), set())
+                for path in placement:
+                    self.data.remove((medium, path, None))
+                self.data.set((medium, RDF.type, FA.ArchiveMediaObject))
+                self.data.add((medium, SCHEMA.name, Literal("Piccolo", lang="de")))
+                self.data.add((medium, SCHEMA.position, Literal(position)))
+                self.data.add((EX.unit, SHARED.hasMediaObject, medium))
+                for path, kind in (
+                    (FA.contributingAgent, FA.Agent),
+                    (DCTERMS.creator, FA.Agent),
+                    (FA.publicationStatus, FA.PublicationStatusNode),
+                ):
+                    target = EX[f"{suffix}-{path.split('/')[-1]}"]
+                    self.data.add((medium, path, target))
+                    self.data.add((target, RDF.type, kind))
+                self.assertEqual(self.violations(node=medium, archive=True), {DCTERMS.rights})
+                licence = EX[f"rights-{suffix}"]
+                self.data.add((licence, RDF.type, FA.CreativeCommonsNode))
+                self.data.add((medium, DCTERMS.rights, licence))
+                # Standalone first, then explicitly link to the same depicted object.
+                self.assertEqual(self.violations(node=medium, archive=True), set())
+                self.data.add((medium, FA.archiveMediaObjectOf, EX.piccolo))
+                self.data.add((EX.piccolo, RDF.type, FA.CarnivalThing))
+                self.data = Graph().parse(data=self.data.serialize(format="turtle"), format="turtle")
+                self.assertEqual(self.violations(node=medium, archive=True), set())
+                for path, value in identity.items():
+                    self.assertEqual(set(self.data.objects(medium, path)), {value})
+                self.assertEqual(self.data.value(medium, FA.archiveMediaObjectOf), EX.piccolo)
+
+        siblings = set(self.data.subjects(FA.archiveMediaObjectOf, EX.piccolo))
+        self.assertEqual(siblings, {EX.glb, EX.spz})
+        self.assertEqual(set(self.data.objects(EX.unit, SHARED.hasMediaObject)), siblings)
+        for field in (SHARED.assetId, DCTERMS.rights, DCTERMS.creator, FA.contributingAgent,
+                      FA.publicationStatus, SCHEMA.position):
+            with self.subTest(field=field):
+                values = {self.data.value(item, field, any=False) for item in siblings}
+                self.assertNotIn(None, values)
+                self.assertEqual(len(values), 2)
+        # Removing the splat licence must leave the mesh valid.
+        self.data.remove((EX.spz, DCTERMS.rights, None))
+        self.assertEqual(self.violations(node=EX.glb, archive=True), set())
+        self.assertEqual(self.violations(node=EX.spz, archive=True), {DCTERMS.rights})
+
+    def test_dataset_search(self) -> None:
+        """Filter projected type and MIME together, even with misleading file hints."""
+        graph = Graph()
+        fixtures = {
+            **MODELS,
+            "csv": "text/csv",
+            "binary": "application/octet-stream",
+            "absent": None,
+            "image": MODELS["spz"],
+        }
+        for key, mime in fixtures.items():
+            kind = DCMITYPE.StillImage if key == "image" else DCMITYPE.Dataset
+            graph.add((EX[key], DCTERMS.type, kind))
+            graph.add((EX[key], SHARED.derivativeName, Literal("web.glb" if key == "glb" else "web.spz")))
+            if mime:
+                graph.add((EX[key], SHARED.originalMimeType, Literal(mime)))
+        for suffix, mime in MODELS.items():
+            results = graph.query(
+                "SELECT DISTINCT ?medium WHERE { ?medium dcterms:type dcmitype:Dataset ; "
+                "shared:originalMimeType ?mime . }",
+                initNs={"dcterms": DCTERMS, "dcmitype": DCMITYPE, "shared": SHARED},
+                initBindings={"mime": Literal(mime)},
+            )
+            self.assertEqual(list(results), [(EX[suffix],)])
 
     def test_dataset_discriminator(self) -> None:
         """Both media are valid datasets. Only the GLB has the model MIME type."""

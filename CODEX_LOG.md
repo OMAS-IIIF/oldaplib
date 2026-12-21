@@ -1,3 +1,9 @@
+### Update 2026-12-21 22:38
+- Decisions: Reuse Dataset, local HTTP and model3d for separate GLB and SPZ assets. No ontology change.
+- Implementation: Added offline staging/archive RDF round trips, rights and sibling isolation, dataset filtering and exact direct-return path tests. 20 tests and 24 subtests passed.
+- Open: Service-backed lifecycle acceptance follows media server support.
+- Risks/Assumptions: Archive constraints use the sibling oldap-tools snapshot. No live data or ACL changes.
+
 ### Update 2026-12-21 00:40
 - Decisions: Accept the media server's model3d family for reviewed archive returns without retained references.
 - Implementation: Extend the family allowlist and verify all six families, exact storage matching and rejection of unknown families. 49 tests and 27 subtests passed. A disposable API returned the directly uploaded Piccolo to the matching private folder.
