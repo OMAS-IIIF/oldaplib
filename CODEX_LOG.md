@@ -1,3 +1,9 @@
+### Update 2026-12-24 00:41
+- Decisions: Reject successful-looking partial updates to ordinary resource properties before commit.
+- Implementation: Require all expected RDF terms and exclude residual values in the existing timestamp query. Added rollback coverage for replacement, deletion and set mutation with legacy integers. Verified 79 isolated tests, 18 subtests and a disposable TDB2 probe using the pinned Fuseki JAR.
+- Open: Two unrelated default-role fixture failures reproduce on unchanged HEAD (missing in_transaction).
+- Risks/Assumptions: Exact RDF identity matters. Normalize legacy literals separately. Role and Dating graph writers are unchanged.
+
 ### Update 2026-12-21 23:57
 - Decisions: Reuse the additive published-link command for archive administration. Preserve publication status, permissions, existing parents and generic CRUD restrictions.
 - Implementation: Reject requested and existing self-links before IRI-keyed review can bypass root validation. Added permission, class, Jena query and receipt replay regressions. 47 isolated publication tests and 20 subtests passed.

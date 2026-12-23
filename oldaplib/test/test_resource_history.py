@@ -397,3 +397,47 @@ def test_modification_update_deletes_the_bound_stored_literal(setup):
     update = next(query for query in con.writes if 'FILTER(?oldModified =' in query)
     assert '?res oldap:lastModificationDate ?oldModified .' in update.split('INSERT')[0]
     assert len(list(con.dataset.graph(P.data).objects(P.one, H.lastModificationDate))) == 1
+
+
+@pytest.mark.parametrize('operation', ['replace', 'delete', 'modify'])
+def test_legacy_integer_update_rolls_back_entire_resource(setup, operation):
+    """An xsd:int read as xsd:integer cannot silently defeat a term-specific DELETE."""
+    con, read, history = setup
+    graph = con.dataset.graph(P.data)
+    legacy = Literal(0, datatype=XSD.int)
+    graph.add((P.one, P.number, legacy))
+    old_time = graph.value(P.one, H.lastModificationDate)
+    instance = read('hist:one')
+    instance[Q('schema:name')] = ['Should roll back@en']
+    key = Q('hist:number')
+    if operation == 'replace':
+        instance[key] = [7]
+    elif operation == 'delete':
+        del instance[key]
+    else:
+        instance[key].add(7)
+        instance[key].discard(0)
+    with pytest.raises(OldapErrorUpdateFailed, match='stored values'):
+        instance.update()
+    graph = con.dataset.graph(P.data)
+    assert not con.active
+    assert set(graph.objects(P.one, P.number)) == {legacy}
+    assert graph.value(P.one, H.lastModificationDate) == old_time
+    assert (P.one, S.name, Literal('Before', lang='en')) in graph
+    assert history.list('hist:one') == []
+
+
+def test_typed_updates_ignore_untouched_legacy_values(setup):
+    """Only changed fields participate, including zero, dated and escaped literals."""
+    con, read, _ = setup
+    graph = con.dataset.graph(P.data)
+    graph.add((P.one, P.number, Literal(0, datatype=XSD.int)))
+    instance = read('hist:one')
+    instance.properties[Q('hist:label')] = prop(XsdDatatypes.string)
+    instance.properties[Q('hist:created')] = prop(XsdDatatypes.date)
+    instance[Q('hist:label')] = ['A "quote" and newline\nsecond line']
+    instance[Q('hist:created')] = ['2026-12-24']
+    instance.update()
+    assert (P.one, P.number, Literal(0, datatype=XSD.int)) in graph
+    assert (P.one, P.created, Literal('2026-12-24', datatype=XSD.date)) in graph
+    assert str(graph.value(P.one, P.label)) == 'A "quote" and newline\nsecond line'

@@ -1848,6 +1848,32 @@ class ResourceInstance:
             raise OldapErrorInconsistency(f'Expected class {expected_type}, got {type_list} instead.')
         return cls(iri=iri, **kwargs)
 
+    def __update_postconditions(self) -> str:
+        """Require complete stored value sets for ordinary changed predicates.
+
+        Endpoint success and the independent timestamp write cannot distinguish a
+        matching update from a WHERE clause that matched nothing. Verify expected
+        triples and reject leftovers in the same transactional timestamp read.
+        MINUS compares RDF terms, including their datatypes. Role statements and
+        Dating subgraphs use separate writers and are not flat value sets.
+        """
+        patterns = []
+        for field in self._changeset:
+            if field == 'oldap:attachedToRole' or _is_dating_property(self.properties.get(field)):
+                continue
+            pair = f'{self._iri.toRdf} {field.toRdf}'
+            values = self._values.get(field)
+            if _is_empty_property_value(values):
+                patterns.append(f'FILTER NOT EXISTS {{ {pair} ?stored }}')
+                continue
+            if not isinstance(values, (ObservableSet, LangString)):
+                values = (values,)
+            terms = sorted(value.toRdf for value in values)
+            patterns.append(f'{pair} {", ".join(terms)} .')
+            patterns.append(f'FILTER NOT EXISTS {{ {pair} ?stored . '
+                            f'MINUS {{ VALUES ?stored {{ {" ".join(terms)} }} }} }}')
+        return '\n            '.join(patterns)
+
     @resource_operation
     def update(
             self,
@@ -2087,7 +2113,8 @@ class ResourceInstance:
         SELECT ?modified
         FROM {self._graph}:data
         WHERE {{
-            {self._iri.toRdf} oldap:lastModificationDate ?modified
+            {self._iri.toRdf} oldap:lastModificationDate ?modified .
+            {self.__update_postconditions()}
         }}
         """
 
@@ -2114,6 +2141,9 @@ class ResourceInstance:
         self._con.transaction_update(modtime_update)
         jsonobj = self._con.transaction_query(modtime_get)
         res = QueryProcessor(context, jsonobj)
+        if not res:
+            raise OldapErrorUpdateFailed(
+                'Update failed: the stored values or modification timestamp do not match the requested update.')
         if len(res) != 1:
             raise OldapErrorUpdateFailed(
                 f'Update failed! Expected exactly one lastModificationDate, got {len(res)}.')
