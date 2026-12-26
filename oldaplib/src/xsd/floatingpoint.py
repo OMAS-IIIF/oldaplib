@@ -6,6 +6,7 @@ from pystrict import strict
 from oldaplib.src.helpers.oldaperror import OldapErrorValue, OldapErrorType
 from oldaplib.src.helpers.serializer import serializer
 from oldaplib.src.xsd.xsd import Xsd
+from oldaplib.src.xsd.xsd_integer import Xsd_integer
 
 
 #@strict
@@ -21,6 +22,9 @@ class FloatingPoint(Xsd):
     - RDF property `toRdf`
     - Accessor methods `XXX.value`, `float(XX)`
     - Hashing methods `hash(XXX)`
+
+    Comparisons accept OLDAP integer and floating-point wrappers, native Python
+    integers and floats, and numeric strings. Numeric equality ignores RDF datatype.
 
     The validation flag does not have an effect.
 
@@ -90,125 +94,41 @@ class FloatingPoint(Xsd):
             valstr = str(self._value)
         return f'{type(self).__name__}({valstr})'
 
-    def __hash__(self) -> int:
-        """
-        Returns the hash value of the floating point number
-        :return: Hash value
-        :rtype: int
-        """
-        return hash(self._value)
+    def _comparison_value(self, other: Self | Xsd_integer | float | int | str) -> float | int:
+        """Unwrap numeric operands without rounding large integer bounds to floats.
 
-    def __eq__(self, other: Self | float | int | str | None) -> bool:
+        Numeric strings retain the same parsing rules as the constructor.
+        Unsupported operands raise OldapErrorValue.
         """
-        Test for equality
-        :param other: The value to compare with
-        :type other: Self | float | str | None
-        :return: True or False
-        :rtype: bool
-        :raises OldapErrorValue: If the value is not comparable to a float.
-        """
+        if isinstance(other, (FloatingPoint, Xsd_integer)):
+            return other.value
+        if isinstance(other, (float, int)):
+            return other
+        if isinstance(other, str):
+            return FloatingPoint(other).value
+        raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other).__name__}')
+
+    def __eq__(self, other: Self | Xsd_integer | float | int | str | None) -> bool:
         if other is None:
             return False
-        if isinstance(other, str):
-            other = FloatingPoint(other)
-        if isinstance(other, (float, int)):
-            return self._value == other
-        elif isinstance(other, FloatingPoint):
-            return self._value == other._value
-        else:
-            raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other)}')
+        return self._value == self._comparison_value(other)
 
-    def __ne__(self, other: Self | float | int | str | None) -> bool:
-        """
-        Test for inequality
-        :param other: The value to compare with
-        :type other: Self | float | str | None
-        :return: True or False
-        :rtype: bool
-        :raises OldapErrorValue: If the value is not comparable to a float.
-        """
+    def __ne__(self, other: Self | Xsd_integer | float | int | str | None) -> bool:
         if other is None:
             return True
-        if isinstance(other, str):
-            other = FloatingPoint(other)
-        if isinstance(other, (float, int)):
-            return self._value != other
-        elif isinstance(other, FloatingPoint):
-            return self._value != other._value
-        else:
-            raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other).__name__}')
+        return self._value != self._comparison_value(other)
 
-    def __lt__(self, other: Self | float | int | str) -> bool:
-        """
-        Test for less-than
-        :param other: The value to compare with
-        :type other: Self | float | str | None
-        :return: True or False
-        :rtype: bool
-        :raises OldapErrorValue: If the value is not comparable to a float.
-        """
-        if isinstance(other, str):
-            other = FloatingPoint(other)
-        if isinstance(other, (float, int)):
-            return self._value < other
-        elif isinstance(other, FloatingPoint):
-            return self._value < other._value
-        else:
-            raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other).__name__}')
+    def __lt__(self, other: Self | Xsd_integer | float | int | str) -> bool:
+        return self._value < self._comparison_value(other)
 
-    def __le__(self, other: Self | float | int | str) -> bool:
-        """
-        Test for less or equal than
-        :param other: The value to compare with
-        :type other: Self | float | str
-        :return: True or False
-        :rtype: bool
-        :raises OldapErrorValue: If the value is not comparable to a float.
-        """
-        if isinstance(other, str):
-            other = FloatingPoint(other)
-        if isinstance(other, (float, int)):
-            return self._value <= other
-        elif isinstance(other, FloatingPoint):
-            return self._value <= other._value
-        else:
-            raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other).__name__}')
+    def __le__(self, other: Self | Xsd_integer | float | int | str) -> bool:
+        return self._value <= self._comparison_value(other)
 
-    def __gt__(self, other: Self | float | int | str) -> bool:
-        """
-        Test for greater than
-        :param other: The value to compare with
-        :type other: Self | float | str
-        :return: True or False
-        :rtype: bool
-        :raises OldapErrorValue: If the value is not comparable to a float.
-        """
-        if isinstance(other, str):
-            other = FloatingPoint(other)
-        if isinstance(other, (float, int)):
-            return self._value > other
-        elif isinstance(other, FloatingPoint):
-            return self._value > other._value
-        else:
-            raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other).__name__}')
+    def __gt__(self, other: Self | Xsd_integer | float | int | str) -> bool:
+        return self._value > self._comparison_value(other)
 
-    def __ge__(self, other: Self | float | int | str) -> bool:
-        """
-        Test for greater or equal than
-        :param other: The value to compare with
-        :type other: Self | float | str
-        :return: True or False
-        :rtype: bool
-        :raises OldapErrorValue: If the value is not comparable to a float.
-        """
-        if isinstance(other, str):
-            other = FloatingPoint(other)
-        if isinstance(other, (float, int)):
-            return self._value >= other
-        elif isinstance(other, FloatingPoint):
-            return self._value >= other._value
-        else:
-            raise OldapErrorValue(f'Cannot compare FloatingPoint("{self._value}") to {type(other).__name__}')
+    def __ge__(self, other: Self | Xsd_integer | float | int | str) -> bool:
+        return self._value >= self._comparison_value(other)
 
     def __hash__(self) -> int:
         """

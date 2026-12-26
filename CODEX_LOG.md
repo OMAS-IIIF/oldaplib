@@ -1,3 +1,15 @@
+### Update 2026-12-26 22:43
+- Decisions: Release 1.2.17 without a model migration.
+- Implementation: Published the wheel and sdist on PyPI and verified both downloads byte for byte. Local and published wheels each passed 125 tests and 188 subtests, including disposable Jena checks.
+- Open: Consume the release in oldap-api.
+- Risks/Assumptions: The optional performance benchmark was excluded. No running service changed.
+
+### Update 2026-12-26 22:39
+- Decisions: Compare numeric XSD values across types while preserving bound datatypes in SHACL edits.
+- Implementation: Updated integer and floating-point comparisons, Numeric coercion, model change tracking, range validation and property documentation. Added rectangle, boundary and RDF replacement regressions. 67 isolated tests and 154 subtests passed with RDFLib and disposable Jena. All 20 TGB backup checks matched SPARQL.
+- Open: Release and API deployment remain separate.
+- Risks/Assumptions: Decimal storage still uses Python float. No TGB model changes.
+
 ### Update 2026-12-24 00:41
 - Decisions: Reject successful-looking partial updates to ordinary resource properties before commit.
 - Implementation: Require all expected RDF terms and exclude residual values in the existing timestamp query. Added rollback coverage for replacement, deletion and set mutation with legacy integers. Verified 79 isolated tests, 18 subtests and a disposable TDB2 probe using the pinned Fuseki JAR.

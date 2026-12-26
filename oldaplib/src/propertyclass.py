@@ -407,7 +407,9 @@ class PropertyClass(Model, Notify):
                 for x in to_add:
                     self._attributes[attr].add(x)
                 return
-        if self._attributes.get(attr) is value or (value is not None and self._attributes.get(attr) == value):
+        current = self._attributes.get(attr)
+        # Model normalizes numeric bounds before checking their RDF datatype.
+        if current is value or (attr.datatype is not Numeric and value is not None and current == value):
             return
         super()._change_setter(attr, value)
         #

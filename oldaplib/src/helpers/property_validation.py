@@ -1,4 +1,5 @@
 """Shared OLDAP scalar constraints for instance and annotation properties."""
+import operator
 import re
 from oldaplib.src.enums.propertyclassattr import PropClassAttr
 from oldaplib.src.helpers.langstring import LangString
@@ -94,84 +95,23 @@ def validate_value(values, property, other_values=None, *, annotation=False):
             if not re.fullmatch(str(property[PropClassAttr.PATTERN]), str(values)):
                 raise OldapErrorInconsistency(f'Property {property} with PATTERN={property[PropClassAttr.PATTERN]} does not conform ({values}).')
 
-    if property.get(PropClassAttr.MIN_EXCLUSIVE) is not None:
-        if isinstance(values, (list, tuple, set, ObservableSet)):
-            for val in values:
-                v: bool | None = None
-                try:
-                    v = val > property[PropClassAttr.MIN_EXCLUSIVE]
-                except TypeError:
-                    raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_EXCLUSIVE]} cannot be compared to "{val}".')
-                if not v:
-                    raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_EXCLUSIVE]} has invalid "{val}".')
-        else:
-            v: bool | None = None
+    for attr, compare in ((PropClassAttr.MIN_EXCLUSIVE, operator.gt),
+                          (PropClassAttr.MIN_INCLUSIVE, operator.ge),
+                          (PropClassAttr.MAX_EXCLUSIVE, operator.lt),
+                          (PropClassAttr.MAX_INCLUSIVE, operator.le)):
+        bound = property.get(attr)
+        if bound is None:
+            continue
+        candidates = values if isinstance(values, (list, tuple, set, ObservableSet)) else (values,)
+        for val in candidates:
             try:
-                v = values > property[PropClassAttr.MIN_EXCLUSIVE]
-            except TypeError:
-                raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_EXCLUSIVE]} cannot be compared to "{values}".')
-            if not v:
-                raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_EXCLUSIVE]} has invalid "{values}".')
-
-    if property.get(PropClassAttr.MIN_INCLUSIVE) is not None:
-        if isinstance(values, (list, tuple, set, ObservableSet)):
-            for val in values:
-                v: bool | None = None
-                try:
-                    v = val >= property[PropClassAttr.MIN_INCLUSIVE]
-                except TypeError:
-                    raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_INCLUSIVE]} cannot be compared to "{val}".')
-                if not v:
-                    raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_INCLUSIVE]} has invalid "{val}".')
-        else:
-            v: bool | None = None
-            try:
-                v = values >= property[PropClassAttr.MIN_INCLUSIVE]
-            except TypeError:
-                raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_INCLUSIVE]} cannot be compared to "{values}".')
-            if not v:
-                raise OldapErrorInconsistency(f'Property {property} with MIN_EXCLUSIVE={property[PropClassAttr.MIN_INCLUSIVE]} has invalid "{values}".')
-
-    if property.get(PropClassAttr.MAX_EXCLUSIVE) is not None:
-        if isinstance(values, (list, tuple, set, ObservableSet)):
-            for val in values:
-                v: bool | None = None
-                try:
-                    v = val < property[PropClassAttr.MAX_EXCLUSIVE]
-                except TypeError:
-                    raise OldapErrorInconsistency(f'Property {property} with MAX_EXCLUSIVE={property[PropClassAttr.MAX_EXCLUSIVE]} cannot be compared to "{val}".')
-                if not v:
-                    raise OldapErrorInconsistency(f'Property {property} with MAX_EXCLUSIVE={property[PropClassAttr.MAX_EXCLUSIVE]} has invalid "{val}".')
-        else:
-            v: bool | None = None
-            try:
-                v = values < property[PropClassAttr.MAX_EXCLUSIVE]
-            except TypeError:
-                raise OldapErrorInconsistency(f'Property {property} with MAX_EXCLUSIVE={property[PropClassAttr.MAX_EXCLUSIVE]} cannot be compared to "{values}".')
-            if not v:
-                raise OldapErrorInconsistency(f'Property {property} with MAX_EXCLUSIVE={property[PropClassAttr.MAX_EXCLUSIVE]} has invalid "{values}".')
-
-
-    if property.get(PropClassAttr.MAX_INCLUSIVE) is not None:
-        if isinstance(values, (list, tuple, set, ObservableSet)):
-            for val in values:
-                v: bool | None = None
-                try:
-                    v = val <= property[PropClassAttr.MAX_INCLUSIVE]
-                except TypeError:
-                    raise OldapErrorInconsistency(f'Property {property} with MAX_INCLUSIVE={property[PropClassAttr.MAX_INCLUSIVE]} cannot be compared to "{val}".')
-                if not v:
-                    raise OldapErrorInconsistency(f'Property {property} with MAX_INCLUSIVE={property[PropClassAttr.MAX_INCLUSIVE]} has invalid "{val}".')
-        else:
-            v: bool | None = None
-            try:
-                v = values <= property[PropClassAttr.MAX_INCLUSIVE]
-            except TypeError:
+                valid = compare(val, bound)
+            except TypeError as err:
                 raise OldapErrorInconsistency(
-                    f'Property {property} with MAX_INCLUSIVE={property[PropClassAttr.MAX_INCLUSIVE]} cannot be compared to "{values}".')
-            if not v:
+                    f'Property {property} with {attr.name}={bound} cannot be compared to "{val}".') from err
+            if not valid:
                 raise OldapErrorInconsistency(
-                    f'Property {property} with MAX_INCLUSIVE={property[PropClassAttr.MAX_INCLUSIVE]} has invalid "{values}".')
+                    f'Property {property} with {attr.name}={bound} has invalid "{val}".')
 
     if property.get(PropClassAttr.LESS_THAN) is not None:
         target = property[PropClassAttr.LESS_THAN]

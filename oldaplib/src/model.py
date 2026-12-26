@@ -226,7 +226,13 @@ class Model:
 
     def _change_setter(self, attr: AttributeClass, value: Any) -> None:
         if value is not None:
-            if self._attributes.get(attr) is not None and self._attributes.get(attr) == value:
+            current = self._attributes.get(attr)
+            if attr.datatype is Numeric:
+                # Equal numbers with different RDF datatypes require a SHACL replacement.
+                value = Numeric(value, validate=self._validate)
+                if type(current) is type(value) and current == value:
+                    return
+            elif current is not None and current == value:
                 return
             if attr.immutable:
                 raise OldapErrorImmutable(f'Attribute {attr.value} is immutable.')
@@ -257,6 +263,8 @@ class Model:
                     self._attributes[attr] = tmp
                 else:
                     self._attributes[attr] = value
+            elif attr.datatype is Numeric:
+                self._attributes[attr] = value  # Already normalized before comparison.
             elif not isinstance(value, attr.datatype):
                 self._attributes[attr] = attr.datatype(value, validate=self._validate)
             else:

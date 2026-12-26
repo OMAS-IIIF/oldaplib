@@ -400,8 +400,15 @@ This pattern will validate if the given property corresponts syntactically to a 
 ### minExclusive, minInclusive, maxExclusive, maxInclusive
 Datatype: *Must be comparable with the datatype of the property*
 
-This restriction checks if the property value is greater than, greater equal, less than or less equal the value of
-the _minExclusive_, _minInclusive_, _maxExclusive_, _maxInclusive_ property attribute.
+Inclusive bounds permit equality. Exclusive bounds exclude the endpoint.
+Numeric bounds compare by value across XSD numeric types. For example, a property
+with `datatype=XsdDatatypes.decimal`, `minExclusive=0` and `maxInclusive=100`
+accepts `12.5` and `100.0` but rejects `0.0`.
+
+Python integers and floats produce `xsd:integer` and `xsd:float` bounds.
+Use an explicit wrapper such as `Xsd_decimal("0.0")` to preserve a specific
+RDF datatype. Assigning an equal number with a different datatype records a
+model change.
 
 Example:
 ```python
@@ -414,7 +421,7 @@ pX = PropertyClass(
      maxInclusive=16
 )
 ```
-This example restricts the property `test:childAge` to be greater that 8 and less or equal 16.
+This example restricts the property `test:childAge` to be greater than 8 and less or equal 16.
 
 ### lessThan, lessThanOrEquals
 Datatype: [Iri](/python_docstrings/xsd/iri)
